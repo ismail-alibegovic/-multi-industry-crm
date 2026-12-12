@@ -353,6 +353,39 @@ export const englishCrmMessages = {
       regarding_contact: "(Re: %{name})",
       updated: "Task updated",
     },
+    reservations: {
+      name: "Reservation |||| Reservations",
+      fields: {
+        contact_id: "Guest",
+        guest_name: "Guest name",
+        guest_phone: "Guest phone",
+        starts_at: "Date and time",
+        duration_minutes: "Duration (minutes)",
+        party_size: "Party size",
+        table_id: "Table",
+        status: "Status",
+        source: "Booked via",
+        occasion: "Occasion",
+        notes: "Notes",
+      },
+    },
+    restaurant_tables: {
+      name: "Table |||| Tables",
+      fields: {
+        label: "Table name",
+        seats: "Seats",
+        shape: "Shape",
+        dining_area_id: "Dining area",
+        is_active: "Available for bookings",
+      },
+    },
+    dining_areas: {
+      name: "Dining area |||| Dining areas",
+      fields: {
+        name: "Name",
+        position: "Order",
+      },
+    },
     tags: {
       name: "Tag |||| Tags",
       action: {

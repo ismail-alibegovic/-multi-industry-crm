@@ -14,6 +14,7 @@ import type {
   ContactNote,
   Deal,
   DealNote,
+  Organization,
   Sale,
   SalesFormData,
   SearchResourceName,
@@ -238,6 +239,7 @@ export const createDataProvider = ({
       password,
       first_name,
       last_name,
+      organization_name,
     }: SignUpData): Promise<{
       id: string;
       email: string;
@@ -250,6 +252,24 @@ export const createDataProvider = ({
           last_name,
         },
       });
+
+      if (organization_name) {
+        const { data: organizations } = await baseDataProvider.getList(
+          "organizations",
+          {
+            pagination: { page: 1, perPage: 1 },
+            sort: { field: "created_at", order: "ASC" },
+            filter: {},
+          },
+        );
+        if (organizations[0]) {
+          await baseDataProvider.update("organizations", {
+            id: organizations[0].id,
+            data: { name: organization_name },
+            previousData: organizations[0],
+          });
+        }
+      }
 
       return {
         ...user.data,
@@ -333,6 +353,33 @@ export const createDataProvider = ({
     },
     mergeContacts: async (sourceId: Identifier, targetId: Identifier) => {
       return mergeContacts(sourceId, targetId, baseDataProvider);
+    },
+    getOrganization: async (): Promise<Organization | null> => {
+      // The demo holds a single business
+      const { data } = await baseDataProvider.getList<
+        Organization & { id: any }
+      >("organizations", {
+        pagination: { page: 1, perPage: 1 },
+        sort: { field: "created_at", order: "ASC" },
+        filter: {},
+      });
+      return data[0] ?? null;
+    },
+    updateOrganization: async (
+      data: Partial<Omit<Organization, "id" | "created_at">>,
+    ): Promise<Organization> => {
+      const current = await dataProviderWithCustomMethod.getOrganization();
+      if (!current) {
+        throw new Error("Business not found");
+      }
+      const { data: updated } = await baseDataProvider.update<
+        Organization & { id: any }
+      >("organizations", {
+        id: current.id,
+        data,
+        previousData: current,
+      });
+      return updated;
     },
     getConfiguration: async (): Promise<ConfigurationContextValue> => {
       const { data } = await baseDataProvider.getOne("configuration", {

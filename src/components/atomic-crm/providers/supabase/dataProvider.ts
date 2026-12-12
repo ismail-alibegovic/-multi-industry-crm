@@ -11,6 +11,7 @@ import type {
   ContactNote,
   Deal,
   DealNote,
+  Organization,
   RAFile,
   Sale,
   SalesFormData,
@@ -21,7 +22,7 @@ import type {
 import type { ConfigurationContextValue } from "../../root/ConfigurationContext";
 import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { config } from "../../root/config";
-import { getIsInitialized } from "./authProvider";
+import { getCurrentOrganizationId, getIsInitialized } from "./authProvider";
 import { searchDealCategories } from "./searchDealCategories";
 import { getSupabaseClient } from "./supabase";
 
@@ -104,7 +105,16 @@ const getDataProviderWithCustomMethods = () => {
       return baseDataProvider.getOne(resource, params);
     },
 
-    async signUp({ email, password, first_name, last_name }: SignUpData) {
+    async signUp({
+      email,
+      password,
+      first_name,
+      last_name,
+      organization_name,
+    }: SignUpData) {
+      // The handle_new_user trigger creates the business (organization) from
+      // organization_name and makes this user its first administrator.
+      // The business type is picked right after, on the onboarding page.
       const response = await getSupabaseClient().auth.signUp({
         email,
         password,
@@ -112,6 +122,7 @@ const getDataProviderWithCustomMethods = () => {
           data: {
             first_name,
             last_name,
+            organization_name,
           },
         },
       });
@@ -280,6 +291,38 @@ const getDataProviderWithCustomMethods = () => {
       }
 
       return data;
+    },
+    async getOrganization(): Promise<Organization | null> {
+      // Row-level security only returns the user's own organization
+      const { data, error, status } = await getSupabaseClient()
+        .from("organizations")
+        .select("*")
+        .maybeSingle();
+      if (error) {
+        console.error("getOrganization.error", error);
+        throw new HttpError("Failed to load the business", status, error);
+      }
+      return (data as Organization) ?? null;
+    },
+    async updateOrganization(
+      data: Partial<Omit<Organization, "id" | "created_at">>,
+    ): Promise<Organization> {
+      const organizationId = await getCurrentOrganizationId();
+      const {
+        data: updated,
+        error,
+        status,
+      } = await getSupabaseClient()
+        .from("organizations")
+        .update(data)
+        .eq("id", organizationId)
+        .select("*")
+        .single();
+      if (error || !updated) {
+        console.error("updateOrganization.error", error);
+        throw new HttpError("Failed to update the business", status, error);
+      }
+      return updated as Organization;
     },
     async getConfiguration(): Promise<ConfigurationContextValue> {
       const { data } = await baseDataProvider.getOne("configuration", {
@@ -508,8 +551,11 @@ const uploadToBucket = async (fi: RAFile) => {
   const file = fi.rawFile;
   const fileParts = file.name.split(".");
   const fileExt = fileParts.length > 1 ? `.${file.name.split(".").pop()}` : "";
+  // Keep the `0.<digits>` name: the attachment clean-up function relies on it
   const fileName = `${Math.random()}${fileExt}`;
-  const filePath = `${fileName}`;
+  // Storage policies only allow files inside the business's own folder
+  const organizationId = await getCurrentOrganizationId();
+  const filePath = `${organizationId}/${fileName}`;
   const { error: uploadError } = await getSupabaseClient()
     .storage.from(ATTACHMENTS_BUCKET)
     .upload(filePath, dataContent);

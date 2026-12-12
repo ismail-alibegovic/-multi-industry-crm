@@ -4,6 +4,10 @@ import type {
   ContactNote,
   Deal,
   DealNote,
+  DiningArea,
+  Organization,
+  Reservation,
+  RestaurantTable,
   Sale,
   Tag,
   Task,
@@ -20,4 +24,8 @@ export interface Db {
   tags: Tag[];
   tasks: Task[];
   configuration: Array<{ id: number; config: ConfigurationContextValue }>;
+  organizations: Organization[];
+  dining_areas: DiningArea[];
+  restaurant_tables: RestaurantTable[];
+  reservations: Reservation[];
 }

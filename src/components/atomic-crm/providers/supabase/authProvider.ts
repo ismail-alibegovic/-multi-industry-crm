@@ -52,11 +52,28 @@ export async function getIsInitialized() {
   return isInitialized;
 }
 
+/**
+ * Returns the id of the business (organization) the signed-in user belongs to.
+ * Row-level security already restricts every query to that organization;
+ * this id is only needed to build storage paths (`<organization_id>/<file>`).
+ */
+export const getCurrentOrganizationId = async (): Promise<string> => {
+  const sale = await getSale();
+  if (!sale?.organization_id) {
+    throw new Error("The current user is not attached to a business");
+  }
+  return sale.organization_id;
+};
+
 const getSale = async () => {
   const storage = getLocalStorage();
   const cachedValue = storage?.getItem(CURRENT_SALE_CACHE_KEY);
   if (cachedValue != null) {
-    return JSON.parse(cachedValue);
+    const cachedSale = JSON.parse(cachedValue);
+    // Caches written before multi-tenancy lack the organization id
+    if (cachedSale?.organization_id) {
+      return cachedSale;
+    }
   }
 
   const { data: dataSession, error: errorSession } =
@@ -69,7 +86,7 @@ const getSale = async () => {
 
   const { data: dataSale, error: errorSale } = await getSupabaseClient()
     .from("sales")
-    .select("id, first_name, last_name, avatar, administrator")
+    .select("id, first_name, last_name, avatar, administrator, organization_id")
     .match({ user_id: dataSession?.session?.user.id })
     .single();
 

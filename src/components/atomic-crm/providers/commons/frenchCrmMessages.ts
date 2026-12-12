@@ -358,6 +358,39 @@ export const frenchCrmMessages = {
       regarding_contact: "(Concernant : %{name})",
       updated: "Tâche mise à jour",
     },
+    reservations: {
+      name: "Réservation |||| Réservations",
+      fields: {
+        contact_id: "Client",
+        guest_name: "Nom du client",
+        guest_phone: "Téléphone du client",
+        starts_at: "Date et heure",
+        duration_minutes: "Durée (minutes)",
+        party_size: "Nombre de couverts",
+        table_id: "Table",
+        status: "Statut",
+        source: "Réservé via",
+        occasion: "Occasion",
+        notes: "Notes",
+      },
+    },
+    restaurant_tables: {
+      name: "Table |||| Tables",
+      fields: {
+        label: "Nom de la table",
+        seats: "Places",
+        shape: "Forme",
+        dining_area_id: "Salle",
+        is_active: "Disponible à la réservation",
+      },
+    },
+    dining_areas: {
+      name: "Salle |||| Salles",
+      fields: {
+        name: "Nom",
+        position: "Ordre",
+      },
+    },
     tags: {
       name: "Étiquette |||| Étiquettes",
       action: {

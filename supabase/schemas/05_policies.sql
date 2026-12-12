@@ -15,56 +15,63 @@ alter table public.tasks enable row level security;
 alter table public.configuration enable row level security;
 alter table public.favicons_excluded_domains enable row level security;
 alter table public.user_invitations enable row level security;
+alter table public.organizations enable row level security;
 
--- Companies
-create policy "Enable read access for authenticated users" on public.companies for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.companies for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.companies for update to authenticated using (true) with check (true);
-create policy "Company Delete Policy" on public.companies for delete to authenticated using (true);
+-- Tenant tables: members of an organization see and change only its rows.
 
--- Contacts
-create policy "Enable read access for authenticated users" on public.contacts for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.contacts for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.contacts for update to authenticated using (true) with check (true);
-create policy "Contact Delete Policy" on public.contacts for delete to authenticated using (true);
+-- companies
+create policy "Organization members can read" on public.companies for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization members can insert" on public.companies for insert to authenticated with check (organization_id = public.current_organization_id());
+create policy "Organization members can update" on public.companies for update to authenticated using (organization_id = public.current_organization_id()) with check (organization_id = public.current_organization_id());
+create policy "Organization members can delete" on public.companies for delete to authenticated using (organization_id = public.current_organization_id());
 
--- Contact Notes
-create policy "Enable read access for authenticated users" on public.contact_notes for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.contact_notes for insert to authenticated with check (true);
-create policy "Contact Notes Update policy" on public.contact_notes for update to authenticated using (true);
-create policy "Contact Notes Delete Policy" on public.contact_notes for delete to authenticated using (true);
+-- contacts
+create policy "Organization members can read" on public.contacts for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization members can insert" on public.contacts for insert to authenticated with check (organization_id = public.current_organization_id());
+create policy "Organization members can update" on public.contacts for update to authenticated using (organization_id = public.current_organization_id()) with check (organization_id = public.current_organization_id());
+create policy "Organization members can delete" on public.contacts for delete to authenticated using (organization_id = public.current_organization_id());
 
--- Deals
-create policy "Enable read access for authenticated users" on public.deals for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.deals for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.deals for update to authenticated using (true) with check (true);
-create policy "Deals Delete Policy" on public.deals for delete to authenticated using (true);
+-- contact_notes
+create policy "Organization members can read" on public.contact_notes for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization members can insert" on public.contact_notes for insert to authenticated with check (organization_id = public.current_organization_id());
+create policy "Organization members can update" on public.contact_notes for update to authenticated using (organization_id = public.current_organization_id()) with check (organization_id = public.current_organization_id());
+create policy "Organization members can delete" on public.contact_notes for delete to authenticated using (organization_id = public.current_organization_id());
 
--- Deal Notes
-create policy "Enable read access for authenticated users" on public.deal_notes for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.deal_notes for insert to authenticated with check (true);
-create policy "Deal Notes Update Policy" on public.deal_notes for update to authenticated using (true);
-create policy "Deal Notes Delete Policy" on public.deal_notes for delete to authenticated using (true);
+-- deals
+create policy "Organization members can read" on public.deals for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization members can insert" on public.deals for insert to authenticated with check (organization_id = public.current_organization_id());
+create policy "Organization members can update" on public.deals for update to authenticated using (organization_id = public.current_organization_id()) with check (organization_id = public.current_organization_id());
+create policy "Organization members can delete" on public.deals for delete to authenticated using (organization_id = public.current_organization_id());
 
--- Sales
-create policy "Enable read access for authenticated users" on public.sales for select to authenticated using (true);
+-- deal_notes
+create policy "Organization members can read" on public.deal_notes for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization members can insert" on public.deal_notes for insert to authenticated with check (organization_id = public.current_organization_id());
+create policy "Organization members can update" on public.deal_notes for update to authenticated using (organization_id = public.current_organization_id()) with check (organization_id = public.current_organization_id());
+create policy "Organization members can delete" on public.deal_notes for delete to authenticated using (organization_id = public.current_organization_id());
 
--- Tags
-create policy "Enable read access for authenticated users" on public.tags for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.tags for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.tags for update to authenticated using (true);
-create policy "Enable delete for authenticated users only" on public.tags for delete to authenticated using (true);
+-- tags
+create policy "Organization members can read" on public.tags for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization members can insert" on public.tags for insert to authenticated with check (organization_id = public.current_organization_id());
+create policy "Organization members can update" on public.tags for update to authenticated using (organization_id = public.current_organization_id()) with check (organization_id = public.current_organization_id());
+create policy "Organization members can delete" on public.tags for delete to authenticated using (organization_id = public.current_organization_id());
 
--- Tasks
-create policy "Enable read access for authenticated users" on public.tasks for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.tasks for insert to authenticated with check (true);
-create policy "Task Update Policy" on public.tasks for update to authenticated using (true);
-create policy "Task Delete Policy" on public.tasks for delete to authenticated using (true);
+-- tasks
+create policy "Organization members can read" on public.tasks for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization members can insert" on public.tasks for insert to authenticated with check (organization_id = public.current_organization_id());
+create policy "Organization members can update" on public.tasks for update to authenticated using (organization_id = public.current_organization_id()) with check (organization_id = public.current_organization_id());
+create policy "Organization members can delete" on public.tasks for delete to authenticated using (organization_id = public.current_organization_id());
 
--- Configuration (admin-only for writes)
-create policy "Enable read for authenticated" on public.configuration for select to authenticated using (true);
-create policy "Enable insert for admins" on public.configuration for insert to authenticated with check (public.is_admin());
-create policy "Enable update for admins" on public.configuration for update to authenticated using (public.is_admin()) with check (public.is_admin());
+-- Sales: members see the users of their own organization
+create policy "Organization members can read" on public.sales for select to authenticated using (organization_id = public.current_organization_id());
+
+-- Configuration (one row per organization, admin-only for writes)
+create policy "Organization members can read" on public.configuration for select to authenticated using (organization_id = public.current_organization_id());
+create policy "Organization admins can insert" on public.configuration for insert to authenticated with check (organization_id = public.current_organization_id() and public.is_admin());
+create policy "Organization admins can update" on public.configuration for update to authenticated using (organization_id = public.current_organization_id() and public.is_admin()) with check (organization_id = public.current_organization_id() and public.is_admin());
+
+-- Organizations
+create policy "Organization members can read" on public.organizations for select to authenticated using (id = public.current_organization_id());
+create policy "Organization admins can update" on public.organizations for update to authenticated using (id = public.current_organization_id() and public.is_admin()) with check (id = public.current_organization_id() and public.is_admin());
 
 -- Favicons excluded domains
 create policy "Enable access for authenticated users only" on public.favicons_excluded_domains to authenticated using (true) with check (true);

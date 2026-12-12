@@ -5,11 +5,13 @@ import { MAIL_PROVIDERS } from "./mailProvider.const.ts";
 export const getOrCreateCompanyFromDomain = async ({
   domain,
   salesId,
+  organizationId,
   companyName,
   website,
 }: {
   domain: string;
   salesId: number;
+  organizationId: string;
   companyName: string;
   website: string;
 }) => {
@@ -23,6 +25,7 @@ export const getOrCreateCompanyFromDomain = async ({
     await supabaseAdmin
       .from("companies")
       .select("*")
+      .eq("organization_id", organizationId)
       .or(`website.eq.${website},name.eq.${companyName},name.eq.${domain}`)
       .maybeSingle();
   if (fetchCompanyError) {
@@ -37,7 +40,12 @@ export const getOrCreateCompanyFromDomain = async ({
 
   const { data: newCompanies, error: createCompanyError } = await supabaseAdmin
     .from("companies")
-    .insert({ name: companyName, sales_id: salesId, website })
+    .insert({
+      name: companyName,
+      sales_id: salesId,
+      organization_id: organizationId,
+      website,
+    })
     .select();
   if (createCompanyError) {
     throw new Error(
@@ -52,6 +60,7 @@ export const getOrCreateContactFromEmailInfo = async ({
   firstName,
   lastName,
   salesId,
+  organizationId,
   domain,
   companyName,
   website,
@@ -60,6 +69,7 @@ export const getOrCreateContactFromEmailInfo = async ({
   firstName: string;
   lastName: string;
   salesId: number;
+  organizationId: string;
   domain: string;
   companyName: string;
   website: string;
@@ -69,6 +79,7 @@ export const getOrCreateContactFromEmailInfo = async ({
     await supabaseAdmin
       .from("contacts")
       .select("*")
+      .eq("organization_id", organizationId)
       .contains("email_jsonb", JSON.stringify([{ email }]))
       .maybeSingle();
   if (fetchContactError) {
@@ -84,6 +95,7 @@ export const getOrCreateContactFromEmailInfo = async ({
   const company = await getOrCreateCompanyFromDomain({
     domain,
     salesId,
+    organizationId,
     companyName,
     website,
   });
@@ -97,6 +109,7 @@ export const getOrCreateContactFromEmailInfo = async ({
       email_jsonb: [{ email, type: "Work" }],
       company_id: company ? company.id : null,
       sales_id: salesId,
+      organization_id: organizationId,
       first_seen: new Date(),
       last_seen: new Date(),
       tags: [],
@@ -162,7 +175,7 @@ export const addNoteToContact = async ({
   companyName,
   website,
 }: {
-  sales: { id: number };
+  sales: { id: number; organization_id: string };
   salesEmail: string;
   email: string;
   domain: string;
@@ -178,6 +191,7 @@ export const addNoteToContact = async ({
     firstName,
     lastName,
     salesId: sales.id,
+    organizationId: sales.organization_id,
     domain,
     companyName,
     website,
@@ -213,6 +227,7 @@ export const addNoteToContact = async ({
       contact_id: contact.id,
       text: noteContent,
       sales_id: sales.id,
+      organization_id: sales.organization_id,
       attachments,
     });
   if (createNoteError) {
@@ -225,5 +240,6 @@ export const addNoteToContact = async ({
   await supabaseAdmin
     .from("contacts")
     .update({ last_seen: new Date() })
-    .eq("id", contact.id);
+    .eq("id", contact.id)
+    .eq("organization_id", sales.organization_id);
 };

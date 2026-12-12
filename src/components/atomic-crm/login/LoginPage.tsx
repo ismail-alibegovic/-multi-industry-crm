@@ -139,6 +139,16 @@ export const LoginPage = (props: { redirectTo?: string }) => {
             ) : null}
             {disableEmailPasswordAuthentication ? null : (
               <Link
+                to="/sign-up"
+                className="block text-sm text-center hover:underline"
+              >
+                {translate("crm.auth.signup.new_business", {
+                  _: "New here? Create an account for your business",
+                })}
+              </Link>
+            )}
+            {disableEmailPasswordAuthentication ? null : (
+              <Link
                 to={"/forgot-password"}
                 className="block text-sm text-center hover:underline"
               >

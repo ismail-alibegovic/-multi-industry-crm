@@ -1,0 +1,60 @@
+import { setHours } from "date-fns";
+import { CreateBase, Form, useGetIdentity, useTranslate } from "ra-core";
+import { useSearchParams } from "react-router";
+import { Card, CardContent } from "@/components/ui/card";
+import { CancelButton } from "@/components/admin/cancel-button";
+import { SaveButton } from "@/components/admin/form";
+
+import { ReservationInputs } from "./ReservationInputs";
+import {
+  parseDateParam,
+  reservationRedirect,
+  validateReservation,
+} from "./reservationOptions";
+
+export const ReservationCreate = () => {
+  const translate = useTranslate();
+  const { identity } = useGetIdentity();
+  const [searchParams] = useSearchParams();
+  const day = parseDateParam(searchParams.get("date"));
+  const contactId = searchParams.get("contact_id");
+
+  return (
+    <CreateBase redirect={reservationRedirect}>
+      <div className="mt-2 max-w-3xl">
+        <h1 className="mb-4 text-2xl font-semibold">
+          {translate("crm.reservations.new", { _: "New reservation" })}
+        </h1>
+        <Form
+          validate={validateReservation}
+          defaultValues={{
+            starts_at: setHours(day, 19).toISOString(),
+            party_size: 2,
+            duration_minutes: 90,
+            status: "confirmed",
+            source: "phone",
+            contact_id: contactId ? Number(contactId) : undefined,
+            sales_id: identity?.id,
+          }}
+        >
+          <Card>
+            <CardContent>
+              <ReservationInputs />
+              <div
+                role="toolbar"
+                className="sticky flex pt-4 pb-4 md:pb-0 bottom-0 bg-linear-to-b from-transparent to-card to-10% flex-row justify-end gap-2"
+              >
+                <CancelButton />
+                <SaveButton
+                  label={translate("crm.reservations.create", {
+                    _: "Save reservation",
+                  })}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </Form>
+      </div>
+    </CreateBase>
+  );
+};

@@ -165,3 +165,14 @@ grant all on sequence public.tasks_id_seq to service_role;
 
 -- No default privileges: every new table, view, sequence or function must
 -- declare its grants explicitly in the migration that creates it.
+
+-- Multi-tenancy
+revoke all on function public.current_organization_id() from public, anon;
+grant execute on function public.current_organization_id() to authenticated;
+grant execute on function public.current_organization_id() to service_role;
+
+grant select on table public.organizations to authenticated;
+-- Admins may change these columns only (never the id or created_at)
+grant update (name, business_type, enabled_packs, currency, locale, timezone, onboarding_completed)
+    on table public.organizations to authenticated;
+grant all on table public.organizations to service_role;

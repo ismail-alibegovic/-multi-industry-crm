@@ -1,4 +1,4 @@
-import { FileText, Import, Settings, User, Users } from "lucide-react";
+import { Blocks, FileText, Import, Settings, User, Users } from "lucide-react";
 import { CanAccess, useTranslate, useUserMenu } from "ra-core";
 import { Link, matchPath, useLocation } from "react-router";
 import { RefreshButton } from "@/components/admin/refresh-button";
@@ -10,11 +10,15 @@ import { useConfigurationContext } from "../root/ConfigurationContext";
 import { ImportPage } from "../misc/ImportPage";
 import { ChangelogPage } from "../misc/ChangelogPage";
 import { GlobalSearchButton } from "../search/GlobalSearchButton";
+import { OnboardingPage } from "../packs/OnboardingPage";
+import { useBusinessTerms, useBusinessType } from "../packs/useOrganization";
 
 const Header = () => {
   const { darkModeLogo, lightModeLogo, title } = useConfigurationContext();
   const location = useLocation();
   const translate = useTranslate();
+  const businessType = useBusinessType();
+  const terms = useBusinessTerms();
 
   let currentPath: string | boolean = "/";
   if (matchPath("/", location.pathname)) {
@@ -26,7 +30,10 @@ const Header = () => {
   } else if (matchPath("/deals/*", location.pathname)) {
     currentPath = "/deals";
   } else {
-    currentPath = false;
+    currentPath =
+      businessType.nav.find((item) =>
+        matchPath(`${item.to}/*`, location.pathname),
+      )?.to ?? false;
   }
 
   return (
@@ -58,10 +65,19 @@ const Header = () => {
                     to="/"
                     isActive={currentPath === "/"}
                   />
+                  {businessType.nav.map((item) => (
+                    <NavigationTab
+                      key={item.to}
+                      label={translate(item.labelKey, {
+                        smart_count: 2,
+                        _: item.fallback,
+                      })}
+                      to={item.to}
+                      isActive={currentPath === item.to}
+                    />
+                  ))}
                   <NavigationTab
-                    label={translate("resources.contacts.name", {
-                      smart_count: 2,
-                    })}
+                    label={terms.contacts}
                     to="/contacts"
                     isActive={currentPath === "/contacts"}
                   />
@@ -73,9 +89,7 @@ const Header = () => {
                     isActive={currentPath === "/companies"}
                   />
                   <NavigationTab
-                    label={translate("resources.deals.name", {
-                      smart_count: 2,
-                    })}
+                    label={terms.deals}
                     to="/deals"
                     isActive={currentPath === "/deals"}
                   />
@@ -92,6 +106,7 @@ const Header = () => {
                   </CanAccess>
                   <CanAccess resource="configuration" action="edit">
                     <SettingsMenu />
+                    <BusinessTypeMenu />
                   </CanAccess>
                   <ImportFromJsonMenuItem />
                   <ChangelogMenuItem />
@@ -173,6 +188,25 @@ const SettingsMenu = () => {
     >
       <Settings />
       {translate("crm.settings.title")}
+    </DropdownMenuItem>
+  );
+};
+
+const BusinessTypeMenu = () => {
+  const translate = useTranslate();
+  const userMenuContext = useUserMenu();
+  if (!userMenuContext) {
+    throw new Error("<BusinessTypeMenu> must be used inside <UserMenu>");
+  }
+  return (
+    <DropdownMenuItem
+      onClick={userMenuContext.onClose}
+      render={
+        <Link to={OnboardingPage.path} className="flex items-center gap-2" />
+      }
+    >
+      <Blocks />
+      {translate("crm.onboarding.menu", { _: "Business type" })}
     </DropdownMenuItem>
   );
 };

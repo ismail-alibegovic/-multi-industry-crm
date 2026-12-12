@@ -31,6 +31,7 @@ import { ContactTasksList } from "./ContactTasksList";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
 import { ContactAside } from "./ContactAside";
+import { ContactReservations } from "../restaurant/ContactReservations";
 import { useTrackRecentContact } from "./useRecentContacts";
 import { MobileBackButton } from "../misc/MobileBackButton";
 
@@ -328,6 +329,7 @@ const ContactShowContent = () => {
             </InfiniteListBase>
           </CardContent>
         </Card>
+        <ContactReservations contactId={record.id} />
       </div>
       <ContactAside />
     </div>

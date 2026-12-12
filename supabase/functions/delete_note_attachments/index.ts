@@ -1,6 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { sql } from "https://esm.sh/kysely@0.27.2";
-import { AuthMiddleware } from "../_shared/authentication.ts";
+import { AuthMiddleware, UserMiddleware } from "../_shared/authentication.ts";
+import { getUserSale } from "../_shared/getUserSale.ts";
+import type { User } from "jsr:@supabase/supabase-js@2";
 import { db } from "../_shared/db.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { getCandidateNames, type WebhookPayload } from "./candidateNames.ts";
@@ -15,9 +17,15 @@ const ATTACHMENTS_BUCKET =
 // payload is not trusted: its attachments are only files we *may* delete.
 // Each of them is deleted only if no row of the database still uses it.
 // At worst, a caller can delete files that nothing uses anymore.
-const deleteNoteAttachments = async (req: Request) => {
+const deleteNoteAttachments = async (req: Request, user?: User) => {
   if (req.method !== "POST") {
     return jsonResponse({ error: "Method Not Allowed" }, 405);
+  }
+
+  // Only files in the caller's own business folder may be deleted
+  const sale = user ? await getUserSale(user) : null;
+  if (!sale?.organization_id) {
+    return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
   let payload: WebhookPayload;
@@ -27,7 +35,7 @@ const deleteNoteAttachments = async (req: Request) => {
     return jsonResponse({ error: "Invalid JSON payload" }, 400);
   }
 
-  const candidates = getCandidateNames(payload);
+  const candidates = getCandidateNames(payload, sale.organization_id);
   if (candidates.length === 0) {
     return jsonResponse({ status: "skipped", reason: "no_candidate_files" });
   }
@@ -60,13 +68,16 @@ const deleteNoteAttachments = async (req: Request) => {
 };
 
 Deno.serve(async (req: Request) =>
-  AuthMiddleware(req, async (req: Request) => deleteNoteAttachments(req)),
+  AuthMiddleware(req, async (req: Request) =>
+    UserMiddleware(req, async (req, user) => deleteNoteAttachments(req, user)),
+  ),
 );
 
 // Returns the files that no row uses anymore, among the given ones.
 //
 // A file counts as used when its number (`0.8262106278726917` for
-// `0.8262106278726917.pdf`) appears anywhere in one of the columns listed in
+// `<organization_id>/0.8262106278726917.pdf`) appears anywhere in one of the
+// columns listed in
 // `refs`. We search for the number only, because the extension may be
 // URL-encoded in a stored URL.
 //
@@ -79,7 +90,7 @@ Deno.serve(async (req: Request) =>
 const getUnreferencedNames = async (names: string[]): Promise<string[]> => {
   const { rows } = await sql<{ name: string }>`
     with candidates as (
-      select name, substring(name from '^0\\.[0-9]+') as stem
+      select name, substring(name from '/(0\\.[0-9]+)') as stem
       from jsonb_array_elements_text(${JSON.stringify(names)}::jsonb) as name
     ),
     refs as (

@@ -7,6 +7,7 @@ import { ScrollRestoration } from "react-router";
 
 import { DataImportProvider } from "../dataImport/DataImportProvider";
 import { useConfigurationLoader } from "../root/useConfigurationLoader";
+import { OnboardingGuard } from "../packs/OnboardingGuard";
 import { MobileNavigation } from "./MobileNavigation";
 import { PullToRefresh } from "./PullToRefresh";
 
@@ -15,6 +16,7 @@ export const MobileLayout = ({ children }: { children: ReactNode }) => {
   return (
     <DataImportProvider>
       <ScrollRestoration />
+      <OnboardingGuard />
       <PullToRefresh />
       <ErrorBoundary FallbackComponent={Error}>
         <Suspense fallback={<Skeleton className="h-12 w-12 rounded-full" />}>

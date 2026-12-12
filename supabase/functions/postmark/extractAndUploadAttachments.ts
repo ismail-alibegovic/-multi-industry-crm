@@ -37,6 +37,9 @@ export const extractAndUploadAttachments = async (
     ContentType: string;
     ContentLength: number;
   }[],
+  // Files are stored under a folder named after the organization, see the
+  // storage policies in supabase/schemas/07_storage.sql
+  organizationId: string,
 ): Promise<Attachment[]> => {
   return (
     await Promise.all(
@@ -59,7 +62,7 @@ export const extractAndUploadAttachments = async (
 
         const fileParts = Name.split(".");
         const fileExt = fileParts.length > 1 ? `.${Name.split(".").pop()}` : "";
-        const fileName = `${Math.random()}${fileExt}`;
+        const fileName = `${organizationId}/${Math.random()}${fileExt}`;
         const { error: uploadError } = await supabaseAdmin.storage
           .from("attachments")
           .upload(fileName, decodedContent);

@@ -248,28 +248,56 @@ begin
     return new;
 end;$$;
 
-CREATE OR REPLACE FUNCTION "public"."handle_new_user"() RETURNS "trigger"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
+create or replace function public.handle_new_user() returns trigger
+    language plpgsql security definer
+    set search_path to ''
+    as $$
 declare
-  sales_count int;
+  invitation_found boolean;
+  invited_org uuid;
+  new_org uuid;
+  org_name text;
+  org_type text;
 begin
-  select count(id) into sales_count
-  from public.sales;
+  delete from public.user_invitations
+  where user_id = new.id
+  returning organization_id into invited_org;
+  invitation_found := found;
 
-  delete from public.user_invitations where user_id = new.id;
-  if sales_count > 0 and not found and not new.is_sso_user then
-    raise exception 'Sign up is not allowed';
+  if invitation_found and invited_org is not null then
+    insert into public.sales (first_name, last_name, email, user_id, administrator, organization_id)
+    values (
+      coalesce(new.raw_user_meta_data ->> 'first_name', new.raw_user_meta_data -> 'custom_claims' ->> 'first_name', 'Pending'),
+      coalesce(new.raw_user_meta_data ->> 'last_name', new.raw_user_meta_data -> 'custom_claims' ->> 'last_name', 'Pending'),
+      new.email,
+      new.id,
+      false,
+      invited_org
+    );
+    return new;
   end if;
 
-  insert into public.sales (first_name, last_name, email, user_id, administrator)
+  org_name := nullif(trim(coalesce(new.raw_user_meta_data ->> 'organization_name', '')), '');
+  org_type := coalesce(new.raw_user_meta_data ->> 'business_type', 'general');
+  if org_type not in ('general', 'hotel', 'restaurant', 'salon', 'gym') then
+    org_type := 'general';
+  end if;
+
+  insert into public.organizations (name, business_type)
+  values (coalesce(org_name, 'My business'), org_type)
+  returning id into new_org;
+
+  insert into public.configuration (organization_id, config)
+  values (new_org, '{}'::jsonb);
+
+  insert into public.sales (first_name, last_name, email, user_id, administrator, organization_id)
   values (
     coalesce(new.raw_user_meta_data ->> 'first_name', new.raw_user_meta_data -> 'custom_claims' ->> 'first_name', 'Pending'),
     coalesce(new.raw_user_meta_data ->> 'last_name', new.raw_user_meta_data -> 'custom_claims' ->> 'last_name', 'Pending'),
     new.email,
     new.id,
-    case when sales_count > 0 then FALSE else TRUE end
+    true,
+    new_org
   );
   return new;
 end;

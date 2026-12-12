@@ -4,6 +4,12 @@ import { generateContacts } from "./contacts";
 import { generateDealNotes } from "./dealNotes";
 import { generateDeals } from "./deals";
 import { finalize } from "./finalize";
+import {
+  generateDiningAreas,
+  generateOrganizations,
+  generateReservations,
+  generateRestaurantTables,
+} from "./restaurant";
 import { generateSales } from "./sales";
 import { generateTags } from "./tags";
 import { generateTasks } from "./tasks";
@@ -25,6 +31,10 @@ export default (): Db => {
       config: {} as Db["configuration"][number]["config"],
     },
   ];
+  db.organizations = generateOrganizations();
+  db.dining_areas = generateDiningAreas();
+  db.restaurant_tables = generateRestaurantTables();
+  db.reservations = generateReservations(db);
   finalize(db);
 
   return db;

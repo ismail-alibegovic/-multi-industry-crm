@@ -14,7 +14,87 @@ export type SignUpData = {
   password: string;
   first_name: string;
   last_name: string;
+  /** Name of the business the new account belongs to (multi-tenant sign-up) */
+  organization_name?: string;
 };
+
+export const BUSINESS_TYPES = [
+  "general",
+  "restaurant",
+  "hotel",
+  "salon",
+  "gym",
+] as const;
+
+export type BusinessType = (typeof BUSINESS_TYPES)[number];
+
+export type Organization = {
+  id: string;
+  name: string;
+  business_type: BusinessType;
+  enabled_packs: string[];
+  currency: string;
+  locale: string;
+  timezone: string;
+  onboarding_completed: boolean;
+  created_at?: string;
+};
+
+export type DiningArea = {
+  name: string;
+  position: number;
+  created_at?: string;
+} & Pick<RaRecord, "id">;
+
+export type RestaurantTableShape = "square" | "round" | "rectangle";
+
+export type RestaurantTable = {
+  label: string;
+  seats: number;
+  shape: RestaurantTableShape;
+  dining_area_id?: Identifier | null;
+  is_active: boolean;
+  created_at?: string;
+} & Pick<RaRecord, "id">;
+
+export const RESERVATION_STATUSES = [
+  "pending",
+  "confirmed",
+  "seated",
+  "completed",
+  "cancelled",
+  "no_show",
+] as const;
+
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
+
+export const RESERVATION_SOURCES = [
+  "phone",
+  "walk_in",
+  "website",
+  "instagram",
+  "whatsapp",
+  "email",
+  "other",
+] as const;
+
+export type ReservationSource = (typeof RESERVATION_SOURCES)[number];
+
+export type Reservation = {
+  contact_id?: Identifier | null;
+  guest_name?: string | null;
+  guest_phone?: string | null;
+  starts_at: string;
+  duration_minutes: number;
+  party_size: number;
+  table_id?: Identifier | null;
+  status: ReservationStatus;
+  source: ReservationSource;
+  occasion?: string | null;
+  notes?: string | null;
+  sales_id?: Identifier | null;
+  created_at?: string;
+} & Pick<RaRecord, "id">;
 
 export type SalesFormData = {
   avatar?: string;
@@ -34,6 +114,7 @@ export type Sale = {
   avatar?: RAFile;
   disabled?: boolean;
   user_id: string;
+  organization_id?: string;
 
   /**
    * This is a copy of the user's email, to make it easier to handle by react admin

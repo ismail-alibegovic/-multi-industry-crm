@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { DataImportProvider } from "../dataImport/DataImportProvider";
 import { useConfigurationLoader } from "../root/useConfigurationLoader";
+import { OnboardingGuard } from "../packs/OnboardingGuard";
 import Header from "./Header";
 
 export const Layout = ({ children }: { children: ReactNode }) => {
@@ -13,6 +14,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
   return (
     <DataImportProvider>
       <Header />
+      <OnboardingGuard />
       <main className="max-w-screen-xl mx-auto p-4" id="main-content">
         <ErrorBoundary FallbackComponent={Error}>
           <Suspense fallback={<Skeleton className="h-12 w-12 rounded-full" />}>

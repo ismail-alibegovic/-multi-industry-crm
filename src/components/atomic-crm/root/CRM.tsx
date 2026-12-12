@@ -31,6 +31,8 @@ import {
   getDataProvider as defaultDataProviderBuilder,
 } from "../providers/supabase";
 import sales from "../sales";
+import { reservations, restaurantTables } from "../restaurant";
+import { OnboardingPage } from "../packs/OnboardingPage";
 import { SettingsPageMobile } from "../settings/SettingsPageMobile";
 import { ProfilePage } from "../settings/ProfilePage";
 import { SettingsPage } from "../settings/SettingsPage";
@@ -132,19 +134,9 @@ export const CRM = ({
   disableTelemetry,
   ...rest
 }: CRMProps) => {
-  useEffect(() => {
-    if (
-      disableTelemetry ||
-      process.env.NODE_ENV !== "production" ||
-      typeof window === "undefined" ||
-      typeof window.location === "undefined" ||
-      typeof Image === "undefined"
-    ) {
-      return;
-    }
-    const img = new Image();
-    img.src = `https://atomic-crm-telemetry.marmelab.com/atomic-crm-telemetry?domain=${window.location.hostname}`;
-  }, [disableTelemetry]);
+  // The upstream telemetry ping to marmelab has been removed on purpose:
+  // this CRM is hosted for client businesses and must not report their domains.
+  void disableTelemetry;
 
   // Seed the store with CRM prop values if not already stored
   // (backwards compatibility for prop-based config)
@@ -254,6 +246,7 @@ const DesktopAdmin = (
           element={<ForgotPasswordPage />}
         />
         <Route path={OAuthConsentPage.path} element={<OAuthConsentPage />} />
+        <Route path={OnboardingPage.path} element={<OnboardingPage />} />
       </CustomRoutes>
 
       <CustomRoutes>
@@ -270,6 +263,9 @@ const DesktopAdmin = (
       <Resource name="tasks" />
       <Resource name="sales" {...sales} />
       <Resource name="tags" />
+      <Resource name="reservations" {...reservations} />
+      <Resource name="restaurant_tables" {...restaurantTables} />
+      <Resource name="dining_areas" />
     </Admin>
   );
 };
@@ -329,6 +325,7 @@ const MobileAdmin = (
             element={<ForgotPasswordPage />}
           />
           <Route path={OAuthConsentPage.path} element={<OAuthConsentPage />} />
+          <Route path={OnboardingPage.path} element={<OnboardingPage />} />
         </CustomRoutes>
         <CustomRoutes>
           <Route
@@ -347,6 +344,9 @@ const MobileAdmin = (
         </Resource>
         <Resource name="companies" show={CompanyShow} />
         <Resource name="tasks" list={MobileTasksList} />
+        <Resource name="reservations" {...reservations} />
+        <Resource name="restaurant_tables" {...restaurantTables} />
+        <Resource name="dining_areas" />
       </Admin>
     </PersistQueryClientProvider>
   );

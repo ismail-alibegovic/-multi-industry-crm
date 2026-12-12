@@ -43,6 +43,7 @@ async function createSale(
     last_name: string;
     disabled: boolean;
     administrator: boolean;
+    organization_id: string;
   },
 ) {
   const { data: sales, error: salesError } = await supabaseAdmin
@@ -148,7 +149,7 @@ async function inviteUser(req: Request, currentUserSale: any) {
   const id = crypto.randomUUID();
   const { error: invitationError } = await supabaseAdmin
     .from("user_invitations")
-    .insert({ user_id: id });
+    .insert({ user_id: id, organization_id: currentUserSale.organization_id });
 
   if (invitationError) {
     console.error(`Error inviting user: invitation_error=${invitationError}`);
@@ -203,6 +204,7 @@ async function inviteUser(req: Request, currentUserSale: any) {
         last_name,
         disabled,
         administrator,
+        organization_id: currentUserSale.organization_id,
       });
 
       return new Response(
@@ -277,7 +279,8 @@ async function patchUser(req: Request, currentUserSale: any) {
     .eq("id", sales_id)
     .single();
 
-  if (!sale) {
+  // Users can never see or change users of another organization
+  if (!sale || sale.organization_id !== currentUserSale.organization_id) {
     return createErrorResponse(404, "Not Found");
   }
 
