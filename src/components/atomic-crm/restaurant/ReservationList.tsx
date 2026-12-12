@@ -36,6 +36,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
+import { ResponsivePage } from "../layout/ResponsivePage";
+
 import { useBusinessTerms } from "../packs/useOrganization";
 import type {
   Contact,
@@ -122,127 +124,147 @@ export const ReservationList = () => {
   const goTo = (date: Date) => setSearchParams({ date: toDateParam(date) });
 
   return (
-    <div className="mt-4 flex flex-col gap-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            {isToday(day)
-              ? translate("crm.reservations.today", { _: "Today" })
-              : format(day, "yyyy")}
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {format(day, "EEEE, d MMMM")}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-lg border bg-card">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => goTo(addDays(day, -1))}
-              aria-label={translate("crm.reservations.previous_day", {
-                _: "Previous day",
-              })}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => goTo(new Date())}
-              disabled={isToday(day)}
-            >
-              {translate("crm.reservations.today", { _: "Today" })}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => goTo(addDays(day, 1))}
-              aria-label={translate("crm.reservations.next_day", {
-                _: "Next day",
-              })}
-            >
-              <ChevronRight />
-            </Button>
+    <ResponsivePage
+      title={translate("resources.reservations.name", {
+        smart_count: 2,
+        _: "Reservations",
+      })}
+    >
+      <div className="flex flex-col gap-6 md:mt-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-sm text-muted-foreground">
+              {isToday(day)
+                ? translate("crm.reservations.today", { _: "Today" })
+                : format(day, "yyyy")}
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {format(day, "EEEE, d MMMM")}
+            </h2>
           </div>
-          <input
-            type="date"
-            value={dayParam}
-            onChange={(event) =>
-              event.target.value &&
-              setSearchParams({ date: event.target.value })
-            }
-            aria-label={translate("crm.reservations.pick_date", {
-              _: "Pick a date",
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center rounded-lg border bg-card">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => goTo(addDays(day, -1))}
+                aria-label={translate("crm.reservations.previous_day", {
+                  _: "Previous day",
+                })}
+              >
+                <ChevronLeft />
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => goTo(new Date())}
+                disabled={isToday(day)}
+              >
+                {translate("crm.reservations.today", { _: "Today" })}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => goTo(addDays(day, 1))}
+                aria-label={translate("crm.reservations.next_day", {
+                  _: "Next day",
+                })}
+              >
+                <ChevronRight />
+              </Button>
+            </div>
+            <input
+              type="date"
+              value={dayParam}
+              onChange={(event) =>
+                event.target.value &&
+                setSearchParams({ date: event.target.value })
+              }
+              aria-label={translate("crm.reservations.pick_date", {
+                _: "Pick a date",
+              })}
+              className="h-9 min-w-0 flex-1 rounded-lg border bg-card px-3 text-sm sm:flex-none"
+            />
+            <Link
+              to="/restaurant_tables"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "md:hidden",
+              )}
+            >
+              <LayoutGrid />
+              {translate("resources.restaurant_tables.name", {
+                smart_count: 2,
+                _: "Tables",
+              })}
+            </Link>
+            <Link
+              to={`/reservations/create?date=${dayParam}`}
+              className={cn(buttonVariants({}), "flex-1 sm:flex-none")}
+            >
+              <Plus />
+              {translate("crm.reservations.new", { _: "New reservation" })}
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <StatCard
+            label={translate("crm.reservations.stats.bookings", {
+              _: "Bookings",
             })}
-            className="h-9 rounded-lg border bg-card px-3 text-sm"
+            value={stats.bookings}
+            icon={CalendarClock}
           />
-          <Link
-            to={`/reservations/create?date=${dayParam}`}
-            className={buttonVariants({})}
-          >
-            <Plus />
-            {translate("crm.reservations.new", { _: "New reservation" })}
-          </Link>
+          <StatCard
+            label={translate("crm.reservations.stats.covers", { _: "Covers" })}
+            value={stats.covers}
+            icon={Users}
+          />
+          <StatCard
+            label={translate("crm.reservations.stats.pending", {
+              _: "To confirm",
+            })}
+            value={stats.pending}
+            icon={Clock}
+            highlight={stats.pending > 0}
+          />
+          <StatCard
+            label={translate("crm.reservations.stats.seated", {
+              _: "Seated now",
+            })}
+            value={stats.seated}
+            icon={LayoutGrid}
+          />
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard
-          label={translate("crm.reservations.stats.bookings", {
-            _: "Bookings",
-          })}
-          value={stats.bookings}
-          icon={CalendarClock}
-        />
-        <StatCard
-          label={translate("crm.reservations.stats.covers", { _: "Covers" })}
-          value={stats.covers}
-          icon={Users}
-        />
-        <StatCard
-          label={translate("crm.reservations.stats.pending", {
-            _: "To confirm",
-          })}
-          value={stats.pending}
-          icon={Clock}
-          highlight={stats.pending > 0}
-        />
-        <StatCard
-          label={translate("crm.reservations.stats.seated", {
-            _: "Seated now",
-          })}
-          value={stats.seated}
-          icon={LayoutGrid}
-        />
+        {isPending ? (
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ) : reservations.length === 0 ? (
+          <EmptyDay dayParam={dayParam} />
+        ) : (
+          <>
+            <ServiceSection
+              title={translate("crm.reservations.lunch", { _: "Lunch" })}
+              icon={Sun}
+              reservations={lunch}
+              tablesById={tablesById}
+              contactsById={contactsById}
+            />
+            <ServiceSection
+              title={translate("crm.reservations.dinner", { _: "Dinner" })}
+              icon={Moon}
+              reservations={dinner}
+              tablesById={tablesById}
+              contactsById={contactsById}
+            />
+          </>
+        )}
       </div>
-
-      {isPending ? (
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      ) : reservations.length === 0 ? (
-        <EmptyDay dayParam={dayParam} />
-      ) : (
-        <>
-          <ServiceSection
-            title={translate("crm.reservations.lunch", { _: "Lunch" })}
-            icon={Sun}
-            reservations={lunch}
-            tablesById={tablesById}
-            contactsById={contactsById}
-          />
-          <ServiceSection
-            title={translate("crm.reservations.dinner", { _: "Dinner" })}
-            icon={Moon}
-            reservations={dinner}
-            tablesById={tablesById}
-            contactsById={contactsById}
-          />
-        </>
-      )}
-    </div>
+    </ResponsivePage>
   );
 };
 
@@ -257,10 +279,10 @@ const StatCard = ({
   icon: typeof Users;
   highlight?: boolean;
 }) => (
-  <Card className={cn("py-4", highlight && "border-amber-300")}>
-    <CardContent className="flex items-center justify-between">
-      <div>
-        <p className="text-sm text-muted-foreground">{label}</p>
+  <Card className={cn("py-3 md:py-4", highlight && "border-amber-300")}>
+    <CardContent className="flex items-center justify-between px-4 md:px-6">
+      <div className="min-w-0">
+        <p className="truncate text-sm text-muted-foreground">{label}</p>
         <p className="text-2xl font-semibold tabular-nums">{value}</p>
       </div>
       <Icon className="h-5 w-5 text-muted-foreground" aria-hidden />
@@ -376,11 +398,11 @@ const ReservationRow = ({
   return (
     <li
       className={cn(
-        "flex flex-col gap-3 p-4 sm:flex-row sm:items-center",
+        "grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 p-4 sm:flex sm:flex-row sm:items-center",
         isInactive && "opacity-60",
       )}
     >
-      <div className="flex w-24 shrink-0 flex-col">
+      <div className="flex shrink-0 flex-col sm:w-24">
         <span className="text-lg font-semibold tabular-nums">
           {format(startsAt, "HH:mm")}
         </span>
@@ -392,7 +414,7 @@ const ReservationRow = ({
         </span>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="col-span-2 row-start-2 flex min-w-0 flex-1 flex-col gap-1 sm:col-span-1 sm:row-start-auto">
         <div className="flex flex-wrap items-center gap-2">
           {contact ? (
             <Link
@@ -454,7 +476,7 @@ const ReservationRow = ({
         ) : null}
       </div>
 
-      <div className="flex items-center gap-2 sm:justify-end">
+      <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 sm:col-start-auto sm:row-start-auto">
         <ReservationStatusBadge status={reservation.status} />
         {step ? (
           <Button

@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import {
+  CalendarPlus,
   Home,
   ListTodo,
   Plus,
@@ -16,15 +17,27 @@ import {
   Users,
 } from "lucide-react";
 import { useTranslate } from "ra-core";
-import { Link, matchPath, useLocation, useMatch } from "react-router";
+import {
+  Link,
+  matchPath,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from "react-router";
 import { ContactCreateSheet } from "../contacts/ContactCreateSheet";
 import { useState } from "react";
 import { NoteCreateSheet } from "../notes/NoteCreateSheet";
 import { TaskCreateSheet } from "../tasks/TaskCreateSheet";
+import { useBusinessTerms, useBusinessType } from "../packs/useOrganization";
 
 export const MobileNavigation = () => {
   const location = useLocation();
   const translate = useTranslate();
+  const businessType = useBusinessType();
+  const terms = useBusinessTerms();
+  // A business type with its own main page (a restaurant's reservations)
+  // puts it in the bottom bar, where tasks would otherwise be.
+  const packItem = businessType.nav[0];
 
   let currentPath: string | boolean = "/";
   if (matchPath("/", location.pathname)) {
@@ -38,7 +51,10 @@ export const MobileNavigation = () => {
   } else if (matchPath("/deals/*", location.pathname)) {
     currentPath = "/deals";
   } else {
-    currentPath = false;
+    currentPath =
+      businessType.nav.find((item) =>
+        matchPath(`${item.to}/*`, location.pathname),
+      )?.to ?? false;
   }
 
   // Check if the app is running as a PWA (standalone mode)
@@ -68,21 +84,43 @@ export const MobileNavigation = () => {
             label={translate("ra.page.dashboard")}
             isActive={currentPath === "/"}
           />
-          <NavigationButton
-            href="/contacts"
-            Icon={Users}
-            label={translate("resources.contacts.name", {
-              smart_count: 2,
-            })}
-            isActive={currentPath === "/contacts"}
-          />
+          {packItem ? (
+            <NavigationButton
+              href={packItem.to}
+              Icon={packItem.icon}
+              label={translate(packItem.labelKey, {
+                smart_count: 2,
+                _: packItem.fallback,
+              })}
+              isActive={
+                currentPath !== false &&
+                businessType.nav.some((item) => item.to === currentPath)
+              }
+            />
+          ) : (
+            <NavigationButton
+              href="/contacts"
+              Icon={Users}
+              label={terms.contacts}
+              isActive={currentPath === "/contacts"}
+            />
+          )}
           <CreateButton />
-          <NavigationButton
-            href="/tasks"
-            Icon={ListTodo}
-            label={translate("resources.tasks.name", { smart_count: 2 })}
-            isActive={currentPath === "/tasks"}
-          />
+          {packItem ? (
+            <NavigationButton
+              href="/contacts"
+              Icon={Users}
+              label={terms.contacts}
+              isActive={currentPath === "/contacts"}
+            />
+          ) : (
+            <NavigationButton
+              href="/tasks"
+              Icon={ListTodo}
+              label={translate("resources.tasks.name", { smart_count: 2 })}
+              isActive={currentPath === "/tasks"}
+            />
+          )}
           <SettingsButton />
         </>
       </div>
@@ -116,6 +154,9 @@ const NavigationButton = ({
 
 const CreateButton = () => {
   const translate = useTranslate();
+  const navigate = useNavigate();
+  const businessType = useBusinessType();
+  const canBook = businessType.nav.some((item) => item.to === "/reservations");
   const contact_id = useMatch("/contacts/:id/*")?.params.id;
   const [contactCreateOpen, setContactCreateOpen] = useState(false);
   const [noteCreateOpen, setNoteCreateOpen] = useState(false);
@@ -151,6 +192,23 @@ const CreateButton = () => {
           <Plus className="size-10" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center">
+          {canBook ? (
+            <DropdownMenuItem
+              className="h-12 gap-3 px-4 text-base"
+              onClick={() =>
+                navigate(
+                  contact_id
+                    ? `/reservations/create?contact_id=${contact_id}`
+                    : "/reservations/create",
+                )
+              }
+            >
+              <CalendarPlus className="size-5" />
+              {translate("crm.reservations.forced_case_name", {
+                _: "Reservation",
+              })}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem
             className="h-12 gap-3 px-4 text-base"
             onClick={() => {

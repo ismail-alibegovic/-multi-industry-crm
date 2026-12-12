@@ -15,6 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
+import { ResponsivePage } from "../layout/ResponsivePage";
+
 import type { DiningArea, Reservation, RestaurantTable } from "../types";
 import { activeReservationStatuses, getDayFilter } from "./reservationOptions";
 
@@ -82,64 +84,74 @@ export const RestaurantTableList = () => {
     .reduce((sum, table) => sum + table.seats, 0);
 
   return (
-    <div className="mt-4 flex flex-col gap-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("resources.restaurant_tables.name", {
-              smart_count: 2,
-              _: "Tables",
-            })}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {translate("crm.tables.summary", {
-              _: `${tables.length} tables, ${totalSeats} seats. Bookings shown for today.`,
-              tables: tables.length,
-              seats: totalSeats,
-            })}
-          </p>
+    <ResponsivePage
+      title={translate("resources.restaurant_tables.name", {
+        smart_count: 2,
+        _: "Tables",
+      })}
+    >
+      <div className="flex flex-col gap-6 md:mt-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="hidden text-2xl font-semibold tracking-tight md:block">
+              {translate("resources.restaurant_tables.name", {
+                smart_count: 2,
+                _: "Tables",
+              })}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {translate("crm.tables.summary", {
+                _: `${tables.length} tables, ${totalSeats} seats. Bookings shown for today.`,
+                tables: tables.length,
+                seats: totalSeats,
+              })}
+            </p>
+          </div>
+          <Link
+            to="/restaurant_tables/create"
+            className={cn(buttonVariants({}), "w-full md:w-auto")}
+          >
+            <Plus />
+            {translate("crm.tables.new", { _: "New table" })}
+          </Link>
         </div>
-        <Link to="/restaurant_tables/create" className={buttonVariants({})}>
-          <Plus />
-          {translate("crm.tables.new", { _: "New table" })}
-        </Link>
+
+        {areasPending || tablesPending ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <Skeleton key={index} className="h-28" />
+            ))}
+          </div>
+        ) : (
+          groups.map((group) => (
+            <section key={group.id ?? "none"} className="flex flex-col gap-3">
+              <h2 className="text-sm font-medium text-muted-foreground">
+                {group.name}
+              </h2>
+              {group.tables.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {translate("crm.tables.area_empty", {
+                    _: "No tables in this area yet.",
+                  })}
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {group.tables.map((table) => (
+                    <TableTile
+                      key={table.id}
+                      table={table}
+                      bookings={bookingsByTable.get(table.id) ?? []}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          ))
+        )}
+
+        <AddDiningArea nextPosition={areas.length} />
       </div>
-
-      {areasPending || tablesPending ? (
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <Skeleton key={index} className="h-28" />
-          ))}
-        </div>
-      ) : (
-        groups.map((group) => (
-          <section key={group.id ?? "none"} className="flex flex-col gap-3">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              {group.name}
-            </h2>
-            {group.tables.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {translate("crm.tables.area_empty", {
-                  _: "No tables in this area yet.",
-                })}
-              </p>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {group.tables.map((table) => (
-                  <TableTile
-                    key={table.id}
-                    table={table}
-                    bookings={bookingsByTable.get(table.id) ?? []}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        ))
-      )}
-
-      <AddDiningArea nextPosition={areas.length} />
-    </div>
+    </ResponsivePage>
   );
 };
 

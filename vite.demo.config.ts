@@ -19,7 +19,7 @@ export default defineConfig({
     tailwindcss(),
     runtimeConfig(),
     visualizer({
-      open: process.env.NODE_ENV !== "CI",
+      open: process.env.NODE_ENV !== "CI" && !process.env.VERCEL,
       filename: "./dist/stats.html",
     }),
     createHtmlPlugin({

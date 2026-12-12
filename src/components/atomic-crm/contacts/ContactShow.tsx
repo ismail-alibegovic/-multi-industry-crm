@@ -162,6 +162,10 @@ const ContactShowContentMobile = () => {
           </div>
         </div>
 
+        <div className="mb-6 empty:hidden">
+          <ContactReservations contactId={record.id} />
+        </div>
+
         <Tabs
           value={activeTab}
           onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}
