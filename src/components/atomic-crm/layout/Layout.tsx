@@ -13,15 +13,24 @@ export const Layout = ({ children }: { children: ReactNode }) => {
   useConfigurationLoader();
   return (
     <DataImportProvider>
-      <Header />
       <OnboardingGuard />
-      <main className="max-w-screen-xl mx-auto p-4" id="main-content">
-        <ErrorBoundary FallbackComponent={Error}>
-          <Suspense fallback={<Skeleton className="h-12 w-12 rounded-full" />}>
-            {children}
-          </Suspense>
-        </ErrorBoundary>
-      </main>
+      <div className="flex min-h-screen">
+        <Header />
+        <div className="min-w-0 flex-1">
+          <main
+            className="mx-auto max-w-screen-xl p-4 lg:px-8 lg:py-6"
+            id="main-content"
+          >
+            <ErrorBoundary FallbackComponent={Error}>
+              <Suspense
+                fallback={<Skeleton className="h-12 w-12 rounded-full" />}
+              >
+                {children}
+              </Suspense>
+            </ErrorBoundary>
+          </main>
+        </div>
+      </div>
       <Notification />
     </DataImportProvider>
   );

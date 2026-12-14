@@ -31,6 +31,7 @@ export type PackTerms = {
   contacts: string;
   contact: string;
   deals: string;
+  deal: string;
 };
 
 export type BusinessTypeDefinition = {
@@ -47,6 +48,8 @@ export type BusinessTypeDefinition = {
   status: "available" | "next";
   terms: PackTerms;
   nav: PackNavItem[];
+  /** Whether companies (accounts) make sense for this business type */
+  showCompanies: boolean;
   dealStages: DealStage[];
   dealPipelineStatuses: string[];
   dealCategories: LabeledValue[];
@@ -56,6 +59,7 @@ const generalTerms: PackTerms = {
   contacts: "Contacts",
   contact: "Contact",
   deals: "Deals",
+  deal: "Deal",
 };
 
 export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
@@ -71,6 +75,7 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
     status: "available",
     terms: generalTerms,
     nav: [],
+    showCompanies: true,
     dealStages: [
       { value: "opportunity", label: "Opportunity" },
       { value: "proposal-sent", label: "Proposal sent" },
@@ -104,7 +109,12 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
       "Events and catering pipeline",
     ],
     status: "available",
-    terms: { contacts: "Guests", contact: "Guest", deals: "Events" },
+    terms: {
+      contacts: "Guests",
+      contact: "Guest",
+      deals: "Events",
+      deal: "Event",
+    },
     nav: [
       {
         to: "/reservations",
@@ -119,6 +129,7 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
         icon: LayoutGrid,
       },
     ],
+    showCompanies: false,
     dealStages: [
       { value: "inquiry", label: "Inquiry" },
       { value: "menu-proposal", label: "Menu proposal" },
@@ -152,8 +163,14 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
       "Room bookings (coming next)",
     ],
     status: "next",
-    terms: { contacts: "Guests", contact: "Guest", deals: "Group sales" },
+    terms: {
+      contacts: "Guests",
+      contact: "Guest",
+      deals: "Group sales",
+      deal: "Group sale",
+    },
     nav: [],
+    showCompanies: true,
     dealStages: [
       { value: "inquiry", label: "Inquiry" },
       { value: "proposal-sent", label: "Proposal sent" },
@@ -185,8 +202,14 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
       "Appointments (coming next)",
     ],
     status: "next",
-    terms: { contacts: "Clients", contact: "Client", deals: "Packages" },
+    terms: {
+      contacts: "Clients",
+      contact: "Client",
+      deals: "Packages",
+      deal: "Package",
+    },
     nav: [],
+    showCompanies: false,
     dealStages: [
       { value: "interested", label: "Interested" },
       { value: "consultation", label: "Consultation" },
@@ -217,8 +240,14 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
       "Classes and check-ins (coming next)",
     ],
     status: "next",
-    terms: { contacts: "Members", contact: "Member", deals: "Memberships" },
+    terms: {
+      contacts: "Members",
+      contact: "Member",
+      deals: "Memberships",
+      deal: "Membership",
+    },
     nav: [],
+    showCompanies: false,
     dealStages: [
       { value: "lead", label: "Lead" },
       { value: "trial", label: "Trial" },

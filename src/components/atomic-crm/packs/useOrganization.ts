@@ -58,6 +58,7 @@ export const useBusinessTerms = () => {
       contacts: t("contacts", businessType.terms.contacts),
       contact: t("contact", businessType.terms.contact),
       deals: t("deals", businessType.terms.deals),
+      deal: t("deal", businessType.terms.deal),
     };
   }, [businessType, translate]);
 };

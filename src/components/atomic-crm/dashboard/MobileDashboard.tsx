@@ -4,29 +4,27 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Contact, ContactNote } from "../types";
 import { DashboardActivityLog } from "./DashboardActivityLog";
 import { DashboardStepper } from "./DashboardStepper";
-import { Welcome } from "./Welcome";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import { config } from "../root/config";
+import { useBusinessType, useOrganization } from "../packs/useOrganization";
+import { RestaurantToday } from "../restaurant/RestaurantToday";
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => {
-  const { darkModeLogo, lightModeLogo, title } = useConfigurationContext();
+  const { title } = useConfigurationContext();
+  const { data: organization } = useOrganization();
+  const businessType = useBusinessType();
+  const BrandIcon = businessType.icon;
   return (
     <>
       <MobileHeader>
-        <div className="flex items-center gap-2 text-secondary-foreground no-underline py-3">
-          <img
-            className="[.light_&]:hidden h-6"
-            src={darkModeLogo}
-            alt={title}
-          />
-          <img
-            className="[.dark_&]:hidden h-6"
-            src={lightModeLogo}
-            alt={title}
-          />
-          <h1 className="text-xl font-semibold">{title}</h1>
+        <div className="flex min-w-0 items-center gap-2 text-secondary-foreground no-underline py-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background ring-1 ring-border">
+            <BrandIcon className="size-4" aria-hidden />
+          </span>
+          <h1 className="truncate text-xl font-semibold">
+            {organization?.name || title}
+          </h1>
         </div>
       </MobileHeader>
       <MobileContent>{children}</MobileContent>
@@ -45,6 +43,18 @@ const Loading = () => (
 );
 
 export const MobileDashboard = () => {
+  const businessType = useBusinessType();
+  if (businessType.id === "restaurant") {
+    return (
+      <Wrapper>
+        <RestaurantToday />
+      </Wrapper>
+    );
+  }
+  return <GeneralMobileDashboard />;
+};
+
+const GeneralMobileDashboard = () => {
   const {
     data: dataContact,
     total: totalContact,
@@ -83,7 +93,6 @@ export const MobileDashboard = () => {
   return (
     <Wrapper>
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-1">
-        {config.isDemo ? <Welcome /> : null}
         <DashboardActivityLog />
       </div>
     </Wrapper>

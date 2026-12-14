@@ -10,7 +10,7 @@ export const defaultLightModeLogo = lightModeLogo;
 
 export const defaultCurrency = "USD";
 
-export const defaultTitle = "Atomic CRM";
+export const defaultTitle = "Multi-Industry CRM";
 
 export const defaultCompanySectors = [
   { value: "communication-services", label: "Communication Services" },

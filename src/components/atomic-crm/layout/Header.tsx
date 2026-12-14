@@ -1,147 +1,156 @@
-import { Blocks, FileText, Import, Settings, User, Users } from "lucide-react";
+import {
+  Blocks,
+  FileText,
+  Import,
+  Plus,
+  Settings,
+  User,
+  Users,
+} from "lucide-react";
 import { CanAccess, useTranslate, useUserMenu } from "ra-core";
-import { Link, matchPath, useLocation } from "react-router";
-import { RefreshButton } from "@/components/admin/refresh-button";
+import { Link } from "react-router";
 import { ThemeModeToggle } from "@/components/admin/theme-mode-toggle";
 import { UserMenu } from "@/components/admin/user-menu";
+import { buttonVariants } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { ImportPage } from "../misc/ImportPage";
 import { ChangelogPage } from "../misc/ChangelogPage";
 import { GlobalSearchButton } from "../search/GlobalSearchButton";
 import { OnboardingPage } from "../packs/OnboardingPage";
-import { useBusinessTerms, useBusinessType } from "../packs/useOrganization";
+import {
+  useBusinessTerms,
+  useBusinessType,
+  useOrganization,
+} from "../packs/useOrganization";
+import {
+  useCurrentNavPath,
+  useNavItems,
+  type NavItem,
+} from "../packs/useNavItems";
 
 const Header = () => {
-  const { darkModeLogo, lightModeLogo, title } = useConfigurationContext();
-  const location = useLocation();
+  const { title } = useConfigurationContext();
+  const { data: organization } = useOrganization();
   const translate = useTranslate();
   const businessType = useBusinessType();
+  const BrandIcon = businessType.icon;
   const terms = useBusinessTerms();
-
-  let currentPath: string | boolean = "/";
-  if (matchPath("/", location.pathname)) {
-    currentPath = "/";
-  } else if (matchPath("/contacts/*", location.pathname)) {
-    currentPath = "/contacts";
-  } else if (matchPath("/companies/*", location.pathname)) {
-    currentPath = "/companies";
-  } else if (matchPath("/deals/*", location.pathname)) {
-    currentPath = "/deals";
-  } else {
-    currentPath =
-      businessType.nav.find((item) =>
-        matchPath(`${item.to}/*`, location.pathname),
-      )?.to ?? false;
-  }
+  const items = useNavItems();
+  const currentPath = useCurrentNavPath(items);
+  const canBook = businessType.nav.some((item) => item.to === "/reservations");
+  const primaryAction = canBook
+    ? {
+        to: "/reservations/create",
+        label: translate("crm.reservations.new", { _: "New reservation" }),
+      }
+    : {
+        to: "/contacts/create",
+        label: translate("crm.header.new_contact", {
+          _: `New ${terms.contact.toLowerCase()}`,
+        }),
+      };
 
   return (
-    <>
-      <nav className="grow">
-        <header className="bg-secondary">
-          <div className="px-4">
-            <div className="flex justify-between items-center gap-2 flex-1">
-              <Link
-                to="/"
-                className="flex shrink-0 items-center gap-2 text-secondary-foreground no-underline"
-              >
-                <img
-                  className="[.light_&]:hidden h-6"
-                  src={darkModeLogo}
-                  alt={title}
-                />
-                <img
-                  className="[.dark_&]:hidden h-6"
-                  src={lightModeLogo}
-                  alt={title}
-                />
-                <h1 className="hidden text-xl font-semibold lg:block">
-                  {title}
-                </h1>
-              </Link>
-              <div className="min-w-0 overflow-x-auto">
-                <nav className="flex whitespace-nowrap">
-                  <NavigationTab
-                    label={translate("ra.page.dashboard")}
-                    to="/"
-                    isActive={currentPath === "/"}
-                  />
-                  {businessType.nav.map((item) => (
-                    <NavigationTab
-                      key={item.to}
-                      label={translate(item.labelKey, {
-                        smart_count: 2,
-                        _: item.fallback,
-                      })}
-                      to={item.to}
-                      isActive={currentPath === item.to}
-                    />
-                  ))}
-                  <NavigationTab
-                    label={terms.contacts}
-                    to="/contacts"
-                    isActive={currentPath === "/contacts"}
-                  />
-                  <NavigationTab
-                    label={translate("resources.companies.name", {
-                      smart_count: 2,
-                    })}
-                    to="/companies"
-                    isActive={currentPath === "/companies"}
-                  />
-                  <NavigationTab
-                    label={terms.deals}
-                    to="/deals"
-                    isActive={currentPath === "/deals"}
-                  />
-                </nav>
-              </div>
-              <div className="flex shrink-0 items-center">
-                <GlobalSearchButton />
-                <ThemeModeToggle />
-                <RefreshButton />
-                <UserMenu>
-                  <ProfileMenu />
-                  <CanAccess resource="sales" action="list">
-                    <UsersMenu />
-                  </CanAccess>
-                  <CanAccess resource="configuration" action="edit">
-                    <SettingsMenu />
-                    <BusinessTypeMenu />
-                  </CanAccess>
-                  <ImportFromJsonMenuItem />
-                  <ChangelogMenuItem />
-                </UserMenu>
-              </div>
-            </div>
-          </div>
-        </header>
+    <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r bg-secondary/60 lg:w-60">
+      <Link
+        to="/"
+        className="flex items-center gap-3 px-3 pt-5 pb-4 text-secondary-foreground no-underline lg:px-5"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background shadow-xs ring-1 ring-border">
+          <BrandIcon className="size-5" aria-hidden />
+        </span>
+        <span className="hidden min-w-0 lg:block">
+          <span className="block truncate text-base font-semibold leading-tight">
+            {organization?.name || title}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {translate(`crm.packs.${businessType.id}.label`, {
+              _: businessType.label,
+            })}
+          </span>
+        </span>
+      </Link>
+
+      <div className="flex flex-col gap-2 px-3 pb-4 lg:px-4">
+        <Link
+          to={primaryAction.to}
+          aria-label={primaryAction.label}
+          className={cn(
+            buttonVariants({ size: "default" }),
+            "w-full justify-center gap-2 px-0 lg:px-3",
+          )}
+        >
+          <Plus className="size-4" />
+          <span className="hidden lg:inline">{primaryAction.label}</span>
+        </Link>
+        <div className="hidden lg:block [&>button]:w-full">
+          <GlobalSearchButton />
+        </div>
+        <div className="flex justify-center lg:hidden">
+          <GlobalSearchButton variant="icon" />
+        </div>
+      </div>
+
+      <nav
+        aria-label={translate("crm.header.main_menu", { _: "Main menu" })}
+        className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 lg:px-4"
+      >
+        {items.map((item) => (
+          <NavigationItem
+            key={item.to}
+            item={item}
+            isActive={currentPath === item.to}
+          />
+        ))}
       </nav>
-    </>
+
+      <div className="flex flex-col items-center gap-2 border-t px-3 py-3 lg:flex-row lg:justify-between lg:px-4">
+        <ThemeModeToggle />
+        <UserMenu>
+          <ProfileMenu />
+          <CanAccess resource="sales" action="list">
+            <UsersMenu />
+          </CanAccess>
+          <CanAccess resource="configuration" action="edit">
+            <SettingsMenu />
+            <BusinessTypeMenu />
+          </CanAccess>
+          <ImportFromJsonMenuItem />
+          <ChangelogMenuItem />
+        </UserMenu>
+      </div>
+    </aside>
   );
 };
 
-const NavigationTab = ({
-  label,
-  to,
+const NavigationItem = ({
+  item,
   isActive,
 }: {
-  label: string;
-  to: string;
+  item: NavItem;
   isActive: boolean;
-}) => (
-  <Link
-    to={to}
-    className={`px-3 lg:px-6 py-3 text-sm font-medium transition-colors border-b-2 ${
-      isActive
-        ? "text-secondary-foreground border-secondary-foreground"
-        : "text-secondary-foreground/70 border-transparent hover:text-secondary-foreground/80"
-    }`}
-  >
-    {label}
-  </Link>
-);
+}) => {
+  const Icon = item.icon;
+  return (
+    <Link
+      to={item.to}
+      title={item.label}
+      aria-current={isActive ? "page" : undefined}
+      className={cn(
+        "flex items-center justify-center gap-3 rounded-lg px-2 py-2 text-sm font-medium no-underline transition-colors lg:justify-start lg:px-3",
+        isActive
+          ? "bg-background text-foreground shadow-xs ring-1 ring-border"
+          : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+      )}
+    >
+      <Icon className="size-[18px] shrink-0" aria-hidden />
+      <span className="hidden truncate lg:inline">{item.label}</span>
+    </Link>
+  );
+};
 
 const UsersMenu = () => {
   const translate = useTranslate();

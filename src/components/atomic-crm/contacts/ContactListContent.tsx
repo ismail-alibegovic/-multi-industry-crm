@@ -22,6 +22,7 @@ import { formatRelativeDate } from "../misc/RelativeDate";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
 import { TagsList } from "./TagsList";
+import { useBusinessType } from "../packs/useOrganization";
 
 export const ContactListContent = () => {
   const translate = useTranslate();
@@ -105,6 +106,7 @@ const ContactItemContent = ({
   handleToggleItem: (id: Identifier, event: MouseEvent) => void;
 }) => {
   const translate = useTranslate();
+  const { showCompanies } = useBusinessType();
   const [locale = "en"] = useLocaleState();
   const { selectedIds } = useListContext<Contact>();
   const lastActivity = contact.last_seen
@@ -133,12 +135,14 @@ const ContactItemContent = ({
           </div>
           {contact.title || contact.company_id != null || contact.nb_tasks ? (
             <div className="text-sm text-muted-foreground">
-              {contact.title && contact.company_id != null
+              {showCompanies && contact.title && contact.company_id != null
                 ? `${translate("resources.contacts.position_at", {
                     title: contact.title,
                   })} `
-                : contact.title}
-              {contact.company_id != null && (
+                : showCompanies
+                  ? contact.title
+                  : null}
+              {showCompanies && contact.company_id != null && (
                 <ReferenceField
                   source="company_id"
                   reference="companies"
@@ -249,6 +253,7 @@ export const ContactListContentMobile = () => {
 
 const ContactItemContentMobile = ({ contact }: { contact: Contact }) => {
   const translate = useTranslate();
+  const { showCompanies } = useBusinessType();
   return (
     <Link
       to={`/contacts/${contact.id}/show`}
@@ -266,12 +271,14 @@ const ContactItemContentMobile = ({ contact }: { contact: Contact }) => {
           <div className="text-sm text-muted-foreground">
             <div className="flex flex-col gap-1">
               <span>
-                {contact.title && contact.company_id != null
+                {showCompanies && contact.title && contact.company_id != null
                   ? `${translate("resources.contacts.position_at", {
                       title: contact.title,
                     })} `
-                  : contact.title}
-                {contact.company_id != null && (
+                  : showCompanies
+                    ? contact.title
+                    : null}
+                {showCompanies && contact.company_id != null && (
                   <ReferenceField
                     source="company_id"
                     reference="companies"

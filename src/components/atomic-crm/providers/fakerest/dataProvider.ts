@@ -35,6 +35,7 @@ import {
   USER_STORAGE_KEY,
 } from "./authProvider";
 import generateData from "./dataGenerator";
+import { generateRestaurantEvents } from "./dataGenerator/restaurant";
 import type { Db } from "./dataGenerator/types";
 import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 
@@ -162,6 +163,49 @@ export const createDataProvider = ({
     { increment?: Identifier; decrement?: Identifier } | undefined = undefined;
   const getIdentity = async () =>
     authProvider?.getIdentity?.() ?? defaultAuthProvider.getIdentity?.();
+
+  /**
+   * The demo starts with a sales pipeline. When someone picks the restaurant
+   * type, swap it for events and catering so the pipeline makes sense.
+   */
+  const replaceDealsWithRestaurantEvents = async () => {
+    const all = {
+      pagination: { page: 1, perPage: 10000 },
+      sort: { field: "id", order: "ASC" as const },
+      filter: {},
+    };
+    const [
+      { data: deals },
+      { data: dealNotes },
+      { data: contacts },
+      { data: companies },
+    ] = await Promise.all([
+      baseDataProvider.getList<Deal>("deals", all),
+      baseDataProvider.getList("deal_notes", all),
+      baseDataProvider.getList<Contact>("contacts", all),
+      baseDataProvider.getList<Company>("companies", all),
+    ]);
+    if (dealNotes.length) {
+      await baseDataProvider.deleteMany("deal_notes", {
+        ids: dealNotes.map((note) => note.id),
+      });
+    }
+    if (deals.length) {
+      await baseDataProvider.deleteMany("deals", {
+        ids: deals.map((deal) => deal.id),
+      });
+    }
+    const firstId =
+      deals.reduce((max, deal) => Math.max(max, Number(deal.id) || 0), 0) + 1;
+    const events = generateRestaurantEvents(
+      contacts,
+      companies.map((company) => company.id),
+      firstId,
+    );
+    for (const event of events) {
+      await baseDataProvider.create("deals", { data: event });
+    }
+  };
 
   const updateCompany = async (
     companyId: Identifier,
@@ -371,6 +415,12 @@ export const createDataProvider = ({
       const current = await dataProviderWithCustomMethod.getOrganization();
       if (!current) {
         throw new Error("Business not found");
+      }
+      if (
+        data.business_type === "restaurant" &&
+        current.business_type !== "restaurant"
+      ) {
+        await replaceDealsWithRestaurantEvents();
       }
       const { data: updated } = await baseDataProvider.update<
         Organization & { id: any }

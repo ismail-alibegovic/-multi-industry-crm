@@ -34,6 +34,7 @@ import { ContactAside } from "./ContactAside";
 import { ContactReservations } from "../restaurant/ContactReservations";
 import { useTrackRecentContact } from "./useRecentContacts";
 import { MobileBackButton } from "../misc/MobileBackButton";
+import { useBusinessType } from "../packs/useOrganization";
 
 export const ContactShow = (props: ShowBaseProps = {}) => {
   const isMobile = useIsMobile();
@@ -76,6 +77,7 @@ const MOBILE_TABS = ["notes", "tasks", "details"];
 
 const ContactShowContentMobile = () => {
   const translate = useTranslate();
+  const { showCompanies } = useBusinessType();
   // `?tab=tasks` opens a tab directly, e.g. from a global search result
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
@@ -133,12 +135,14 @@ const ContactShowContentMobile = () => {
                 <RecordRepresentation />
               </h2>
               <div className="text-sm text-muted-foreground">
-                {record.title && record.company_id != null
+                {showCompanies && record.title && record.company_id != null
                   ? `${translate("resources.contacts.position_at", {
                       title: record.title,
                     })} `
-                  : record.title}
-                {record.company_id != null && (
+                  : showCompanies
+                    ? record.title
+                    : null}
+                {showCompanies && record.company_id != null && (
                   <ReferenceField
                     source="company_id"
                     reference="companies"
@@ -274,6 +278,7 @@ const ContactShowContentMobile = () => {
 
 const ContactShowContent = () => {
   const translate = useTranslate();
+  const { showCompanies } = useBusinessType();
   const { record, isPending } = useShowContext<Contact>();
   useTrackRecentContact();
   if (isPending || !record) return null;
@@ -290,12 +295,14 @@ const ContactShowContent = () => {
                   <RecordRepresentation />
                 </h5>
                 <div className="inline-flex text-sm text-muted-foreground">
-                  {record.title && record.company_id != null
+                  {showCompanies && record.title && record.company_id != null
                     ? `${translate("resources.contacts.position_at", {
                         title: record.title,
                       })} `
-                    : record.title}
-                  {record.company_id != null && (
+                    : showCompanies
+                      ? record.title
+                      : null}
+                  {showCompanies && record.company_id != null && (
                     <ReferenceField
                       source="company_id"
                       reference="companies"
@@ -307,16 +314,18 @@ const ContactShowContent = () => {
                   )}
                 </div>
               </div>
-              <div>
-                <ReferenceField
-                  source="company_id"
-                  reference="companies"
-                  link="show"
-                  className="no-underline"
-                >
-                  <CompanyAvatar />
-                </ReferenceField>
-              </div>
+              {showCompanies ? (
+                <div>
+                  <ReferenceField
+                    source="company_id"
+                    reference="companies"
+                    link="show"
+                    className="no-underline"
+                  >
+                    <CompanyAvatar />
+                  </ReferenceField>
+                </div>
+              ) : null}
             </div>
             <InfiniteListBase
               resource="contact_notes"

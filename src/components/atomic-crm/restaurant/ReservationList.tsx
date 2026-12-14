@@ -268,7 +268,7 @@ export const ReservationList = () => {
   );
 };
 
-const StatCard = ({
+export const StatCard = ({
   label,
   value,
   icon: Icon,
@@ -353,7 +353,7 @@ const nextStep: Partial<
   seated: { status: "completed", label: "Finish" },
 };
 
-const ReservationRow = ({
+export const ReservationRow = ({
   reservation,
   table,
   contact,

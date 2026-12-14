@@ -17,6 +17,7 @@ import { FilterButton } from "@/components/admin/filter-form";
 import { SearchInput } from "@/components/admin/search-input";
 
 import { DataImportButton } from "../dataImport/DataImportButton";
+import { useBusinessTerms, useBusinessType } from "../packs/useOrganization";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { TopToolbar } from "../layout/TopToolbar";
 import { AccountManagerInput } from "../sales/AccountManagerInput";
@@ -32,6 +33,7 @@ const DealList = () => {
   const { identity } = useGetIdentity();
   const { dealCategories } = useConfigurationContext();
   const translate = useTranslate();
+  const { showCompanies } = useBusinessType();
   const { canAccess: canAccessSalesList, isPending } = useCanAccess({
     resource: "sales",
     action: "list",
@@ -41,12 +43,16 @@ const DealList = () => {
 
   const dealFilters = [
     <SearchInput source="q" alwaysOn />,
-    <ReferenceInput source="company_id" reference="companies">
-      <AutocompleteInput
-        label={false}
-        placeholder={translate("resources.deals.fields.company_id")}
-      />
-    </ReferenceInput>,
+    ...(showCompanies
+      ? [
+          <ReferenceInput source="company_id" reference="companies">
+            <AutocompleteInput
+              label={false}
+              placeholder={translate("resources.deals.fields.company_id")}
+            />
+          </ReferenceInput>,
+        ]
+      : []),
     <WrapperField
       source="categories@ov"
       label="resources.deals.fields.categories"
@@ -124,14 +130,22 @@ const DealLayout = () => {
   );
 };
 
-const DealActions = () => (
-  <TopToolbar>
-    <FilterButton />
-    <DataImportButton resource="deals" />
-    <ExportButton />
-    <CreateButton label="resources.deals.action.new" />
-  </TopToolbar>
-);
+const DealActions = () => {
+  const translate = useTranslate();
+  const terms = useBusinessTerms();
+  return (
+    <TopToolbar>
+      <FilterButton />
+      <DataImportButton resource="deals" />
+      <ExportButton />
+      <CreateButton
+        label={translate("crm.deals.new", {
+          _: `New ${terms.deal.toLowerCase()}`,
+        })}
+      />
+    </TopToolbar>
+  );
+};
 
 /**
  *
