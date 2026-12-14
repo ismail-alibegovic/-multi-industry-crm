@@ -48,7 +48,7 @@ export const ReservationCreate = () => {
                 <ReservationInputs />
                 <div
                   role="toolbar"
-                  className="sticky flex pt-4 pb-4 md:pb-0 bottom-14 md:bottom-0 bg-linear-to-b from-transparent to-card to-10% flex-row justify-end gap-2"
+                  className="flex pt-4 pb-4 md:sticky md:pb-0 md:bottom-0 bg-linear-to-b from-transparent to-card to-10% flex-row justify-end gap-2"
                 >
                   <CancelButton />
                   <SaveButton
