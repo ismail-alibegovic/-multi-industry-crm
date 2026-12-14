@@ -6,8 +6,9 @@ afterEach(() => {
 });
 
 describe("i18nProvider", () => {
-  it("registers en and fr locales", () => {
+  it("registers bs, en and fr locales", () => {
     expect(i18nProvider.getLocales?.()).toEqual([
+      { locale: "bs", name: "Bosanski" },
       { locale: "en", name: "English" },
       { locale: "fr", name: "Français" },
     ]);
@@ -54,12 +55,24 @@ describe("i18nProvider", () => {
     expect(getInitialLocale()).toBe("fr");
   });
 
-  it("falls back to english when browser locale is unsupported", () => {
+  it("defaults to bosnian when browser locale is not french", () => {
     vi.stubGlobal("navigator", {
       language: "es-ES",
       languages: ["es-ES", "pt-BR"],
     });
 
-    expect(getInitialLocale()).toBe("en");
+    expect(getInitialLocale()).toBe("bs");
+  });
+
+  it("uses three bosnian plural forms", async () => {
+    await i18nProvider.changeLocale("bs");
+    const guests = (smart_count: number) =>
+      i18nProvider.translate("crm.today.guests", { smart_count });
+
+    expect(guests(1)).toBe("1 gost");
+    expect(guests(3)).toBe("3 gosta");
+    expect(guests(12)).toBe("12 gostiju");
+    expect(guests(21)).toBe("21 gost");
+    expect(guests(40)).toBe("40 gostiju");
   });
 });

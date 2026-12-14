@@ -29,9 +29,9 @@ export const generateOrganizations = (): Organization[] => [
 ];
 
 export const generateDiningAreas = (): DiningArea[] => [
-  { id: 0, name: "Main room", position: 0 },
-  { id: 1, name: "Terrace", position: 1 },
-  { id: 2, name: "Private room", position: 2 },
+  { id: 0, name: "Glavna sala", position: 0 },
+  { id: 1, name: "Bašta", position: 1 },
+  { id: 2, name: "Separe", position: 2 },
 ];
 
 const tableLayout: Array<[number, string, number, RestaurantTable["shape"]]> = [
@@ -64,10 +64,10 @@ const occasions = [
   null,
   null,
   null,
-  "Birthday",
-  "Anniversary",
-  "Business dinner",
-  "Date night",
+  "Rođendan",
+  "Godišnjica",
+  "Poslovna večera",
+  "Romantična večera",
 ];
 
 const sources: ReservationSource[] = [
@@ -80,6 +80,170 @@ const sources: ReservationSource[] = [
   "walk_in",
   "email",
 ];
+
+export const bosnianFirstNames = [
+  "Amra",
+  "Haris",
+  "Lejla",
+  "Emir",
+  "Selma",
+  "Tarik",
+  "Ajla",
+  "Kenan",
+  "Merima",
+  "Adnan",
+  "Dženana",
+  "Mirza",
+  "Lamija",
+  "Edin",
+  "Nejra",
+  "Damir",
+  "Belma",
+  "Anel",
+  "Azra",
+  "Jasmin",
+];
+
+export const bosnianLastNames = [
+  "Mehmedović",
+  "Zukić",
+  "Delić",
+  "Imamović",
+  "Begić",
+  "Softić",
+  "Kovačević",
+  "Hadžić",
+  "Husić",
+  "Bašić",
+  "Mujić",
+  "Hodžić",
+  "Halilović",
+  "Omerović",
+  "Selimović",
+  "Karić",
+  "Šehić",
+  "Alić",
+  "Hasanović",
+  "Ibrahimović",
+];
+
+/** "22 gosta", "25 gostiju": Bosnian plural for a number of guests */
+const bosnianGuests = (count: number) => {
+  const last = count % 10;
+  const lastTwo = count % 100;
+  if (last === 1 && lastTwo !== 11) return `${count} gost`;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14))
+    return `${count} gosta`;
+  return `${count} gostiju`;
+};
+
+const bosnianName = () =>
+  `${random.arrayElement(bosnianFirstNames)} ${random.arrayElement(bosnianLastNames)}`;
+
+/**
+ * Today's bookings follow the clock: lunch and dinner at set times, and
+ * each booking is finished, at the table or still to come depending on
+ * when the demo is opened.
+ */
+const todaySchedule: Array<{
+  time: [number, number];
+  party: number;
+  table: string;
+  name: string;
+  occasion?: string;
+  notes?: string;
+  pending?: boolean;
+}> = [
+  { time: [12, 0], party: 2, table: "T1", name: "Lejla Mehmedović" },
+  {
+    time: [12, 30],
+    party: 6,
+    table: "T6",
+    name: "Edin Zukić",
+    notes: "Poslovni ručak, račun na firmu",
+  },
+  { time: [13, 15], party: 4, table: "P3", name: "Amra Delić" },
+  {
+    time: [18, 30],
+    party: 4,
+    table: "T3",
+    name: "Haris Imamović",
+    notes: "Alergija na orašaste plodove",
+  },
+  {
+    time: [19, 0],
+    party: 2,
+    table: "T2",
+    name: "Selma Begić",
+    notes: "Stalni gost, voli sto do prozora",
+  },
+  { time: [19, 15], party: 6, table: "P5", name: "Tarik Softić" },
+  {
+    time: [20, 0],
+    party: 4,
+    table: "T4",
+    name: "Merima Kovačević",
+    occasion: "Rođendan",
+    notes: "Torta uz desert",
+    pending: true,
+  },
+  { time: [20, 30], party: 2, table: "P1", name: "Adnan Hadžić" },
+  {
+    time: [20, 30],
+    party: 5,
+    table: "T5",
+    name: "Nejra Husić",
+    pending: true,
+  },
+  {
+    time: [21, 0],
+    party: 3,
+    table: "P3",
+    name: "Mirza Bašić",
+    occasion: "Godišnjica",
+  },
+  {
+    time: [21, 30],
+    party: 2,
+    table: "P2",
+    name: "Belma Mujić",
+    pending: true,
+  },
+];
+
+const generateTodayReservations = (db: Db, firstId: number): Reservation[] => {
+  const now = new Date();
+  return todaySchedule.map((booking, index) => {
+    const startsAt = setTime(now, booking.time[0], booking.time[1]);
+    const duration = booking.party > 5 ? 150 : 90;
+    const endsAt = new Date(startsAt.getTime() + duration * 60000);
+    const status: ReservationStatus =
+      endsAt <= now
+        ? "completed"
+        : startsAt <= now
+          ? "seated"
+          : booking.pending
+            ? "pending"
+            : "confirmed";
+    const table = db.restaurant_tables.find((t) => t.label === booking.table);
+    return {
+      id: firstId + index,
+      contact_id: null,
+      guest_name: booking.name,
+      guest_phone: phone.phoneNumber("+387 6# ### ###"),
+      starts_at: startsAt.toISOString(),
+      duration_minutes: duration,
+      party_size: booking.party,
+      table_id: table?.id ?? null,
+      status,
+      source: random.arrayElement(sources),
+      occasion: booking.occasion ?? null,
+      notes: booking.notes ?? null,
+      sales_id: random.arrayElement(db.sales).id,
+      created_at: new Date(startsAt.getTime() - 2 * 86400000).toISOString(),
+    };
+  });
+};
 
 const setTime = (date: Date, hours: number, minutes: number) => {
   const result = new Date(date);
@@ -97,6 +261,11 @@ export const generateReservations = (db: Db): Reservation[] => {
   today.setHours(0, 0, 0, 0);
   let id = 0;
   for (let dayOffset = -14; dayOffset <= 14; dayOffset++) {
+    if (dayOffset === 0) {
+      reservations.push(...generateTodayReservations(db, id));
+      id += todaySchedule.length;
+      continue;
+    }
     const day = new Date(today);
     day.setDate(today.getDate() + dayOffset);
     const count = datatype.number({ min: 4, max: 10 });
@@ -123,13 +292,6 @@ export const generateReservations = (db: Db): Reservation[] => {
           "no_show",
           "cancelled",
         ]);
-      } else if (dayOffset === 0) {
-        status = random.arrayElement<ReservationStatus>([
-          "confirmed",
-          "confirmed",
-          "pending",
-          "seated",
-        ]);
       } else {
         status = random.arrayElement<ReservationStatus>([
           "confirmed",
@@ -142,9 +304,7 @@ export const generateReservations = (db: Db): Reservation[] => {
       reservations.push({
         id: id++,
         contact_id: contact?.id ?? null,
-        guest_name: contact
-          ? null
-          : `${random.arrayElement(["Amra", "Haris", "Lejla", "Emir", "Selma", "Tarik", "Ajla", "Kenan"])} ${random.arrayElement(["Hodžić", "Kovačević", "Begić", "Delić", "Mujić", "Hadžić"])}`,
+        guest_name: contact ? null : bosnianName(),
         guest_phone: contact ? null : phone.phoneNumber("+387 6# ### ###"),
         starts_at: startsAt.toISOString(),
         duration_minutes: partySize > 5 ? 150 : 90,
@@ -157,10 +317,10 @@ export const generateReservations = (db: Db): Reservation[] => {
           null,
           null,
           null,
-          "Window seat if possible",
-          "Gluten-free menu",
-          "High chair needed",
-          "Celebrating, bring the cake at dessert",
+          "Sto do prozora ako je moguće",
+          "Meni bez glutena",
+          "Treba dječija stolica",
+          "Slave, torta uz desert",
         ]),
         sales_id: random.arrayElement(db.sales).id,
         created_at: new Date(startsAt.getTime() - 3 * 86400000).toISOString(),
@@ -178,88 +338,88 @@ const restaurantEvents: Array<{
   description: string;
 }> = [
   {
-    name: "Birthday dinner",
+    name: "Rođendanska večera",
     category: "birthday",
     guests: 18,
     pricePerGuest: 35,
-    description: "Set menu, cake brought by the family, music until 23:00.",
+    description: "Fiksni meni, tortu donosi porodica, muzika do 23:00.",
   },
   {
-    name: "Year-end company party",
+    name: "Novogodišnja zabava firme",
     category: "corporate-event",
     guests: 60,
     pricePerGuest: 45,
-    description: "Whole restaurant for the evening, welcome drink and buffet.",
+    description: "Cijeli restoran za večer, piće dobrodošlice i švedski sto.",
   },
   {
-    name: "Wedding reception",
+    name: "Svadbeno veselje",
     category: "wedding",
     guests: 120,
     pricePerGuest: 55,
-    description: "Terrace and main room, three-course menu, live band.",
+    description: "Bašta i glavna sala, meni od tri slijeda, muzika uživo.",
   },
   {
-    name: "Team lunch",
+    name: "Ručak tima",
     category: "corporate-event",
     guests: 14,
     pricePerGuest: 25,
-    description: "Business lunch menu, invoice to the company.",
+    description: "Poslovni ručak, račun na firmu.",
   },
   {
-    name: "Graduation party",
+    name: "Proslava diplome",
     category: "private-dining",
     guests: 30,
     pricePerGuest: 30,
-    description: "Private room, finger food and a toast.",
+    description: "Separe, slani zalogaji i zdravica.",
   },
   {
-    name: "Office opening catering",
+    name: "Ketering za otvaranje ureda",
     category: "catering",
     guests: 80,
     pricePerGuest: 18,
-    description: "Cold buffet delivered at 17:00, staff for two hours.",
+    description: "Hladni švedski sto dostavljen u 17:00, osoblje dva sata.",
   },
   {
-    name: "Anniversary dinner",
+    name: "Večera za godišnjicu",
     category: "private-dining",
     guests: 10,
     pricePerGuest: 50,
-    description: "Window tables joined, tasting menu with wine pairing.",
+    description: "Spojeni stolovi do prozora, degustacijski meni uz vino.",
   },
   {
-    name: "Engagement party",
+    name: "Zaruke",
     category: "private-dining",
     guests: 40,
     pricePerGuest: 38,
-    description: "Terrace, flowers by the guests, dessert table.",
+    description: "Bašta, cvijeće donose gosti, sto sa desertima.",
   },
   {
-    name: "Iftar dinner",
-    category: "corporate-event",
-    guests: 45,
-    pricePerGuest: 28,
-    description: "Dinner served right at sunset, dates and soup to start.",
+    name: "Novogodišnji doček",
+    category: "other",
+    guests: 90,
+    pricePerGuest: 70,
+    description: "Večera od pet slijedova, muzika uživo do 03:00.",
   },
   {
-    name: "Conference coffee breaks",
+    name: "Pauze za kafu na konferenciji",
     category: "catering",
     guests: 100,
     pricePerGuest: 12,
-    description: "Two coffee breaks and lunch boxes over two days.",
+    description: "Dvije pauze za kafu i ručak u kutijama, dva dana.",
   },
   {
-    name: "Christening lunch",
+    name: "Ručak za akiku",
     category: "private-dining",
     guests: 25,
     pricePerGuest: 32,
-    description: "Sunday lunch, children's menu for 6.",
+    description: "Nedjeljni ručak, dječiji meni za šestero.",
   },
   {
-    name: "Club dinner",
+    name: "Večera kluba",
     category: "other",
     guests: 22,
     pricePerGuest: 30,
-    description: "Monthly members' dinner, same menu as last time.",
+    description: "Mjesečna večera članova, isti meni kao prošli put.",
   },
 ];
 
@@ -298,6 +458,11 @@ export const generateRestaurantEvents = (
         : datatype.number({ min: 2, max: 60 });
     const eventDate = new Date(today);
     eventDate.setDate(today.getDate() + daysAhead);
+    if (event.name === "Novogodišnji doček") {
+      // New Year's Eve, this year or next
+      eventDate.setMonth(11, 31);
+      if (eventDate < today) eventDate.setFullYear(eventDate.getFullYear() + 1);
+    }
     const contact = contacts.length ? random.arrayElement(contacts) : null;
     const createdAt = new Date(today);
     createdAt.setDate(today.getDate() - datatype.number({ min: 5, max: 40 }));
@@ -305,7 +470,7 @@ export const generateRestaurantEvents = (
     indexByStage[stage] = index + 1;
     return {
       id: firstId + i,
-      name: `${event.name} · ${event.guests} guests`,
+      name: `${event.name} · ${bosnianGuests(event.guests)}`,
       company_id: companyIds.length ? random.arrayElement(companyIds) : 0,
       contact_ids: contact ? [contact.id] : [],
       categories: [event.category],

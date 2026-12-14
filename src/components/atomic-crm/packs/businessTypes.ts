@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import {
   BedDouble,
   Briefcase,
-  CalendarClock,
   Dumbbell,
   LayoutGrid,
   Scissors,
@@ -70,7 +69,7 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
     description:
       "A classic CRM: contacts, companies, a deals pipeline, tasks and notes.",
     icon: Briefcase,
-    accent: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
+    accent: "bg-muted text-foreground",
     highlights: ["Contacts and companies", "Deals pipeline", "Tasks and notes"],
     status: "available",
     terms: generalTerms,
@@ -100,8 +99,7 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
     description:
       "Reservations, tables and a guest book that remembers every visit, plus events and catering.",
     icon: UtensilsCrossed,
-    accent:
-      "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
+    accent: "bg-muted text-foreground",
     highlights: [
       "Reservations by day",
       "Tables and dining areas",
@@ -117,15 +115,9 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
     },
     nav: [
       {
-        to: "/reservations",
-        labelKey: "resources.reservations.name",
-        fallback: "Reservations",
-        icon: CalendarClock,
-      },
-      {
         to: "/restaurant_tables",
-        labelKey: "resources.restaurant_tables.name",
-        fallback: "Tables",
+        labelKey: "crm.packs.restaurant.nav.tables",
+        fallback: "Dining room",
         icon: LayoutGrid,
       },
     ],
@@ -155,8 +147,7 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
     description:
       "Guest profiles, group and event sales, and follow-ups. Room bookings are the next module.",
     icon: BedDouble,
-    accent:
-      "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
+    accent: "bg-muted text-foreground",
     highlights: [
       "Guest profiles and preferences",
       "Group and event sales",
@@ -195,7 +186,7 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
     description:
       "Client cards, notes on treatments and reminders. Appointments are the next module.",
     icon: Scissors,
-    accent: "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
+    accent: "bg-muted text-foreground",
     highlights: [
       "Client cards and history",
       "Packages and vouchers",
@@ -232,8 +223,7 @@ export const businessTypes: Record<BusinessType, BusinessTypeDefinition> = {
     description:
       "Member profiles, trials and memberships as a pipeline. Classes and check-ins are the next module.",
     icon: Dumbbell,
-    accent:
-      "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    accent: "bg-muted text-foreground",
     highlights: [
       "Member profiles",
       "Trials to memberships",

@@ -85,31 +85,38 @@ export const RestaurantTableList = () => {
 
   return (
     <ResponsivePage
-      title={translate("resources.restaurant_tables.name", {
-        smart_count: 2,
-        _: "Tables",
+      title={translate("crm.packs.restaurant.nav.tables", {
+        _: "Dining room",
       })}
     >
       <div className="flex flex-col gap-6 md:mt-4">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="hidden text-2xl font-semibold tracking-tight md:block">
-              {translate("resources.restaurant_tables.name", {
-                smart_count: 2,
-                _: "Tables",
+            <h1 className="hidden font-display text-[40px] leading-tight font-medium tracking-tight md:block">
+              {translate("crm.packs.restaurant.nav.tables", {
+                _: "Dining room",
               })}
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               {translate("crm.tables.summary", {
                 _: `${tables.length} tables, ${totalSeats} seats. Bookings shown for today.`,
-                tables: tables.length,
-                seats: totalSeats,
+                tables: translate("crm.tables.tables_count", {
+                  smart_count: tables.length,
+                  _: `${tables.length} tables`,
+                }),
+                seats: translate("crm.tables.seats_count", {
+                  smart_count: totalSeats,
+                  _: `${totalSeats} seats`,
+                }),
               })}
             </p>
           </div>
           <Link
             to="/restaurant_tables/create"
-            className={cn(buttonVariants({}), "w-full md:w-auto")}
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "h-11 w-full rounded-full px-5 md:w-auto",
+            )}
           >
             <Plus />
             {translate("crm.tables.new", { _: "New table" })}
@@ -124,10 +131,11 @@ export const RestaurantTableList = () => {
           </div>
         ) : (
           groups.map((group) => (
-            <section key={group.id ?? "none"} className="flex flex-col gap-3">
-              <h2 className="text-sm font-medium text-muted-foreground">
-                {group.name}
-              </h2>
+            <section
+              key={group.id ?? "none"}
+              className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-card ring-1 ring-border"
+            >
+              <h2 className="font-display text-xl font-medium">{group.name}</h2>
               {group.tables.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {translate("crm.tables.area_empty", {
@@ -177,16 +185,16 @@ const TableTile = ({
     <Link
       to={`/restaurant_tables/${table.id}`}
       className={cn(
-        "group rounded-xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        state === "seated" && "border-emerald-300 dark:border-emerald-800",
+        "group rounded-lg bg-card p-4 ring-1 ring-input transition-colors hover:ring-foreground/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        state === "seated" && "bg-foreground text-background ring-foreground",
         state === "inactive" && "opacity-50",
       )}
     >
       <div className="flex items-start justify-between">
-        <span className="text-lg font-semibold">{table.label}</span>
-        <ShapeIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <span className="font-display text-xl">{table.label}</span>
+        <ShapeIcon className="h-4 w-4 opacity-60" aria-hidden />
       </div>
-      <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
+      <p className="mt-1 inline-flex items-center gap-1 text-sm opacity-70">
         <Users className="h-3.5 w-3.5" aria-hidden />
         {translate("crm.tables.seats", {
           _: `${table.seats} seats`,
@@ -196,9 +204,7 @@ const TableTile = ({
       <p
         className={cn(
           "mt-3 text-sm",
-          state === "seated"
-            ? "text-emerald-700 dark:text-emerald-400"
-            : "text-muted-foreground",
+          state === "seated" ? "opacity-80" : "text-muted-foreground",
         )}
       >
         {state === "inactive"
@@ -209,7 +215,10 @@ const TableTile = ({
               ? translate("crm.tables.next_booking", {
                   _: `Next: ${format(new Date(next.starts_at), "HH:mm")} · ${next.party_size} guests`,
                   time: format(new Date(next.starts_at), "HH:mm"),
-                  count: next.party_size,
+                  count: translate("crm.reservations.party", {
+                    smart_count: next.party_size,
+                    _: `${next.party_size} guests`,
+                  }),
                 })
               : translate("crm.tables.free_today", {
                   _: "Free for the rest of today",

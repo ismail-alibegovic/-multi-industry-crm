@@ -82,12 +82,24 @@ export const ReservationInputs = () => {
         <SelectInput
           source="status"
           choices={reservationStatusOptions}
+          optionText={(choice: { id: string; name: string }) =>
+            translate(`crm.reservations.status.${choice.id}`, {
+              _: choice.name,
+            })
+          }
+          translateChoice={false}
           validate={required()}
           helperText={false}
         />
         <SelectInput
           source="source"
           choices={reservationSourceOptions}
+          optionText={(choice: { id: string; name: string }) =>
+            translate(`crm.reservations.source.${choice.id}`, {
+              _: choice.name,
+            })
+          }
+          translateChoice={false}
           validate={required()}
           helperText={false}
         />

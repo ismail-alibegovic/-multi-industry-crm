@@ -106,7 +106,8 @@ const ContactItemContent = ({
   handleToggleItem: (id: Identifier, event: MouseEvent) => void;
 }) => {
   const translate = useTranslate();
-  const { showCompanies } = useBusinessType();
+  const { showCompanies, id: businessTypeId } = useBusinessType();
+  const isSales = businessTypeId === "general";
   const [locale = "en"] = useLocaleState();
   const { selectedIds } = useListContext<Contact>();
   const lastActivity = contact.last_seen
@@ -151,7 +152,7 @@ const ContactItemContent = ({
                   <TextField source="name" />
                 </ReferenceField>
               )}
-              {contact.nb_tasks
+              {isSales && contact.nb_tasks
                 ? ` - ${translate("crm.common.task_count", {
                     smart_count: contact.nb_tasks,
                   })}`
@@ -170,7 +171,7 @@ const ContactItemContent = ({
               {translate("crm.common.last_activity_with_date", {
                 date: lastActivity,
               })}{" "}
-              <Status status={contact.status} />
+              {isSales ? <Status status={contact.status} /> : null}
             </div>
           </div>
         )}
@@ -253,7 +254,8 @@ export const ContactListContentMobile = () => {
 
 const ContactItemContentMobile = ({ contact }: { contact: Contact }) => {
   const translate = useTranslate();
-  const { showCompanies } = useBusinessType();
+  const { showCompanies, id: businessTypeId } = useBusinessType();
+  const isSales = businessTypeId === "general";
   return (
     <Link
       to={`/contacts/${contact.id}/show`}
@@ -266,7 +268,7 @@ const ContactItemContentMobile = ({ contact }: { contact: Contact }) => {
             <div className="font-medium">
               <RecordRepresentation />
             </div>
-            <Status status={contact.status} />
+            {isSales ? <Status status={contact.status} /> : null}
           </div>
           <div className="text-sm text-muted-foreground">
             <div className="flex flex-col gap-1">
@@ -288,7 +290,7 @@ const ContactItemContentMobile = ({ contact }: { contact: Contact }) => {
                   </ReferenceField>
                 )}
               </span>
-              {contact.nb_tasks ? (
+              {isSales && contact.nb_tasks ? (
                 <span>
                   {translate("crm.common.task_count", {
                     smart_count: contact.nb_tasks,

@@ -33,7 +33,8 @@ const DealList = () => {
   const { identity } = useGetIdentity();
   const { dealCategories } = useConfigurationContext();
   const translate = useTranslate();
-  const { showCompanies } = useBusinessType();
+  const { showCompanies, id: businessTypeId } = useBusinessType();
+  const isSales = businessTypeId === "general";
   const { canAccess: canAccessSalesList, isPending } = useCanAccess({
     resource: "sales",
     action: "list",
@@ -73,7 +74,7 @@ const DealList = () => {
         optionValue="value"
       />
     </WrapperField>,
-    ...(isPending
+    ...(isPending || !isSales
       ? []
       : [
           canAccessSalesList ? (
@@ -133,16 +134,30 @@ const DealLayout = () => {
 const DealActions = () => {
   const translate = useTranslate();
   const terms = useBusinessTerms();
+  const businessType = useBusinessType();
+  const createLabel = translate("crm.packs.new_person", {
+    name: terms.deal.toLowerCase(),
+    _: "New %{name}",
+  });
+  if (businessType.id !== "general") {
+    return (
+      <div className="flex w-full flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="font-display text-[40px] leading-tight font-medium tracking-tight">
+          {terms.deals}
+        </h1>
+        <TopToolbar className="flex-none">
+          <FilterButton />
+          <CreateButton label={createLabel} />
+        </TopToolbar>
+      </div>
+    );
+  }
   return (
     <TopToolbar>
       <FilterButton />
       <DataImportButton resource="deals" />
       <ExportButton />
-      <CreateButton
-        label={translate("crm.deals.new", {
-          _: `New ${terms.deal.toLowerCase()}`,
-        })}
-      />
+      <CreateButton label={createLabel} />
     </TopToolbar>
   );
 };

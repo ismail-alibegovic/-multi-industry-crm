@@ -16,10 +16,14 @@ import { ResponsiveFilters } from "../misc/ResponsiveFilters";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ActiveFilterButton } from "../misc/ActiveFilterButton";
 import { AccountManagerFilter } from "../sales/AccountManagerInput";
+import { useBusinessType } from "../packs/useOrganization";
 import { getTagStyle } from "../tags/getTagStyle";
 
 export const ContactListFilter = () => {
   const { noteStatuses } = useConfigurationContext();
+  const businessType = useBusinessType();
+  // Lead status, tasks and account managers belong to the sales CRM
+  const isSales = businessType.id === "general";
   const isMobile = useIsMobile();
   const { identity } = useGetIdentity();
   const translate = useTranslate();
@@ -34,7 +38,13 @@ export const ContactListFilter = () => {
       searchInput={
         isMobile
           ? undefined
-          : { placeholder: translate("resources.contacts.filters.search") }
+          : {
+              placeholder: isSales
+                ? translate("resources.contacts.filters.search")
+                : translate("crm.packs.search_people", {
+                    _: "Search by name...",
+                  }),
+            }
       }
     >
       <FilterCategory
@@ -91,24 +101,26 @@ export const ContactListFilter = () => {
         />
       </FilterCategory>
 
-      <FilterCategory
-        label="resources.notes.fields.status"
-        icon={<TrendingUp />}
-      >
-        {noteStatuses.map((status) => (
-          <ToggleFilterButton
-            key={status.value}
-            className="w-auto md:w-full justify-between h-10 md:h-8"
-            label={
-              <span>
-                {status.label} <Status status={status.value} />
-              </span>
-            }
-            value={{ status: status.value }}
-            size={isMobile ? "lg" : undefined}
-          />
-        ))}
-      </FilterCategory>
+      {isSales ? (
+        <FilterCategory
+          label="resources.notes.fields.status"
+          icon={<TrendingUp />}
+        >
+          {noteStatuses.map((status) => (
+            <ToggleFilterButton
+              key={status.value}
+              className="w-auto md:w-full justify-between h-10 md:h-8"
+              label={
+                <span>
+                  {status.label} <Status status={status.value} />
+                </span>
+              }
+              value={{ status: status.value }}
+              size={isMobile ? "lg" : undefined}
+            />
+          ))}
+        </FilterCategory>
+      ) : null}
 
       <FilterCategory label="resources.contacts.filters.tags" icon={<Tag />}>
         {data &&
@@ -131,33 +143,37 @@ export const ContactListFilter = () => {
           ))}
       </FilterCategory>
 
-      <FilterCategory
-        icon={<CheckSquare />}
-        label="resources.contacts.filters.tasks"
-      >
-        <ToggleFilterButton
-          className="w-full justify-between h-10 md:h-8"
-          label="resources.tasks.filters.with_pending"
-          value={{ "nb_tasks@gt": 0 }}
-          size={isMobile ? "lg" : undefined}
-        />
-      </FilterCategory>
+      {isSales ? (
+        <>
+          <FilterCategory
+            icon={<CheckSquare />}
+            label="resources.contacts.filters.tasks"
+          >
+            <ToggleFilterButton
+              className="w-full justify-between h-10 md:h-8"
+              label="resources.tasks.filters.with_pending"
+              value={{ "nb_tasks@gt": 0 }}
+              size={isMobile ? "lg" : undefined}
+            />
+          </FilterCategory>
 
-      <FilterCategory
-        icon={<Users />}
-        label="resources.contacts.fields.sales_id"
-      >
-        <ToggleFilterButton
-          className="w-auto md:w-full max-w-full justify-between h-10 md:h-8"
-          label="crm.common.me"
-          value={{ sales_id: identity?.id }}
-          size={isMobile ? "lg" : undefined}
-        />
-        <AccountManagerFilter
-          className="w-auto md:w-full max-w-full justify-between h-10 md:h-8"
-          size={isMobile ? "lg" : undefined}
-        />
-      </FilterCategory>
+          <FilterCategory
+            icon={<Users />}
+            label="resources.contacts.fields.sales_id"
+          >
+            <ToggleFilterButton
+              className="w-auto md:w-full max-w-full justify-between h-10 md:h-8"
+              label="crm.common.me"
+              value={{ sales_id: identity?.id }}
+              size={isMobile ? "lg" : undefined}
+            />
+            <AccountManagerFilter
+              className="w-auto md:w-full max-w-full justify-between h-10 md:h-8"
+              size={isMobile ? "lg" : undefined}
+            />
+          </FilterCategory>
+        </>
+      ) : null}
     </ResponsiveFilters>
   );
 };

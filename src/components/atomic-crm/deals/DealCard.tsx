@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CompanyAvatar } from "../companies/CompanyAvatar";
 import { useBusinessType } from "../packs/useOrganization";
 import { useConfigurationContext } from "../root/ConfigurationContext";
+import { useDateFnsLocale } from "../misc/useDateFnsLocale";
 import type { Deal } from "../types";
 import { formatDealCategories } from "./dealUtils";
 
@@ -33,6 +34,7 @@ export const DealCardContent = ({
   deal: Deal;
 }) => {
   const { dealCategories, currency } = useConfigurationContext();
+  const dateFnsLocale = useDateFnsLocale();
   const { showCompanies } = useBusinessType();
   const redirect = useRedirect();
   const handleClick = () => {
@@ -94,7 +96,7 @@ export const DealCardContent = ({
                 }}
               />
               {!showCompanies && deal.expected_closing_date
-                ? ` · ${format(new Date(deal.expected_closing_date), "d MMM")}`
+                ? ` · ${format(new Date(deal.expected_closing_date), "d. MMM", { locale: dateFnsLocale })}`
                 : ""}
               {deal.amount != null && deal.categories?.length ? ", " : ""}
               {formatDealCategories(dealCategories, deal.categories)}

@@ -5,6 +5,7 @@ import {
   InfiniteListBase,
   useGetIdentity,
   useListContext,
+  useTranslate,
   type Exporter,
 } from "ra-core";
 import { BulkActionsToolbar } from "@/components/admin/bulk-actions-toolbar";
@@ -33,7 +34,7 @@ import { TopToolbar } from "../layout/TopToolbar";
 import { InfinitePagination } from "../misc/InfinitePagination";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
-import { useBusinessTerms } from "../packs/useOrganization";
+import { useBusinessTerms, useBusinessType } from "../packs/useOrganization";
 
 export const ContactList = () => {
   const { identity } = useGetIdentity();
@@ -86,14 +87,37 @@ const ContactBulkActionButtons = () => (
   </>
 );
 
-const ContactListActions = () => (
-  <TopToolbar>
-    <SortButton fields={["first_name", "last_name", "last_seen"]} />
-    <DataImportButton resource="contacts" />
-    <ExportButton exporter={exporter} />
-    <CreateButton />
-  </TopToolbar>
-);
+const ContactListActions = () => {
+  const businessType = useBusinessType();
+  const terms = useBusinessTerms();
+  const translate = useTranslate();
+  if (businessType.id !== "general") {
+    return (
+      <div className="flex w-full flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="font-display text-[40px] leading-tight font-medium tracking-tight">
+          {terms.contacts}
+        </h1>
+        <TopToolbar className="flex-none">
+          <SortButton fields={["first_name", "last_name", "last_seen"]} />
+          <CreateButton
+            label={translate("crm.packs.new_person", {
+              name: terms.contact.toLowerCase(),
+              _: "New %{name}",
+            })}
+          />
+        </TopToolbar>
+      </div>
+    );
+  }
+  return (
+    <TopToolbar>
+      <SortButton fields={["first_name", "last_name", "last_seen"]} />
+      <DataImportButton resource="contacts" />
+      <ExportButton exporter={exporter} />
+      <CreateButton />
+    </TopToolbar>
+  );
+};
 
 export const ContactListMobile = () => {
   const { identity } = useGetIdentity();

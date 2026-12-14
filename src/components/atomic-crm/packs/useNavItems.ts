@@ -72,6 +72,8 @@ export const useNavItems = (): NavItem[] => {
 export const useCurrentNavPath = (items: NavItem[]): string | false => {
   const location = useLocation();
   if (matchPath("/", location.pathname)) return "/";
+  // Reservations are opened from the day board, so they belong to it
+  if (matchPath("/reservations/*", location.pathname)) return "/";
   return (
     items.find(
       (item) => item.to !== "/" && matchPath(`${item.to}/*`, location.pathname),

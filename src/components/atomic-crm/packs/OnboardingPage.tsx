@@ -27,6 +27,7 @@ import {
   type BusinessTypeDefinition,
 } from "./businessTypes";
 import { useOrganization, useUpdateOrganization } from "./useOrganization";
+import { usePackText } from "./usePackText";
 
 /**
  * Full-screen, two-step setup shown after sign-up:
@@ -36,6 +37,7 @@ import { useOrganization, useUpdateOrganization } from "./useOrganization";
 export const OnboardingPage = () => {
   useConfigurationLoader();
   const translate = useTranslate();
+  const packText = usePackText();
   const navigate = useNavigate();
   const notify = useNotify();
   const queryClient = useQueryClient();
@@ -107,7 +109,7 @@ export const OnboardingPage = () => {
         type: "success",
         messageArgs: {
           _: `${selected.label} setup is ready`,
-          name: selected.label,
+          name: packText.label(selected),
         },
       });
       navigate("/");
@@ -170,7 +172,7 @@ export const OnboardingPage = () => {
               <Button size="lg" onClick={() => setStep(2)}>
                 {translate("crm.onboarding.continue_with", {
                   _: `Continue with ${selected.label}`,
-                  name: selected.label,
+                  name: packText.label(selected),
                 })}
                 <ArrowRight className="ml-1 h-4 w-4" />
               </Button>
@@ -261,17 +263,17 @@ export const OnboardingPage = () => {
                   <Label htmlFor={pipelineId}>
                     {translate("crm.onboarding.apply_pipeline", {
                       _: `Use the ${selected.terms.deals.toLowerCase()} pipeline for ${selected.label.toLowerCase()}`,
-                      deals: selected.terms.deals,
-                      name: selected.label,
+                      deals: packText.term(selected, "deals").toLowerCase(),
+                      name: packText.label(selected),
                     })}
                   </Label>
                   <p className="text-sm text-muted-foreground">
                     {selected.dealStages
-                      .map((stage) => stage.label)
+                      .map((stage) => packText.stage(stage))
                       .join(" → ")}
                   </p>
                   {isChange && typeChanged && applyPipeline ? (
-                    <p className="text-sm text-amber-700 dark:text-amber-400">
+                    <p className="text-sm text-primary">
                       {translate("crm.onboarding.pipeline_warning", {
                         _: "This replaces your current stages. Existing items keep their old stage names until you move them.",
                       })}
@@ -353,6 +355,7 @@ const BusinessTypeCard = ({
   onSelect: () => void;
 }) => {
   const translate = useTranslate();
+  const packText = usePackText();
   return (
     <button
       type="button"
@@ -386,10 +389,10 @@ const BusinessTypeCard = ({
           </Badge>
         ) : null}
       </div>
-      <h2 className="mt-4 text-lg font-semibold">{type.label}</h2>
-      <p className="text-sm text-muted-foreground">{type.tagline}</p>
+      <h2 className="mt-4 text-lg font-semibold">{packText.label(type)}</h2>
+      <p className="text-sm text-muted-foreground">{packText.tagline(type)}</p>
       <ul className="mt-4 space-y-1.5 text-sm">
-        {type.highlights.map((highlight) => (
+        {packText.highlights(type).map((highlight) => (
           <li key={highlight} className="flex items-center gap-2">
             <Check
               className="h-3.5 w-3.5 shrink-0 text-muted-foreground"

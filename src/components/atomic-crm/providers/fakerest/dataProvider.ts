@@ -35,7 +35,11 @@ import {
   USER_STORAGE_KEY,
 } from "./authProvider";
 import generateData from "./dataGenerator";
-import { generateRestaurantEvents } from "./dataGenerator/restaurant";
+import {
+  bosnianFirstNames,
+  bosnianLastNames,
+  generateRestaurantEvents,
+} from "./dataGenerator/restaurant";
 import type { Db } from "./dataGenerator/types";
 import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 
@@ -204,6 +208,23 @@ export const createDataProvider = ({
     );
     for (const event of events) {
       await baseDataProvider.create("deals", { data: event });
+    }
+    // A restaurant in Sarajevo has local guests, not the sales demo's names
+    for (const [index, contact] of contacts.entries()) {
+      await baseDataProvider.update<Contact>("contacts", {
+        id: contact.id,
+        data: {
+          first_name: bosnianFirstNames[index % bosnianFirstNames.length],
+          last_name:
+            bosnianLastNames[
+              (index * 7 + Math.floor(index / bosnianFirstNames.length)) %
+                bosnianLastNames.length
+            ],
+          title: "",
+          company_id: null,
+        },
+        previousData: contact,
+      });
     }
   };
 

@@ -4,6 +4,7 @@ import englishMessages from "ra-language-english";
 import frenchMessages from "ra-language-french";
 import { raSupabaseEnglishMessages } from "ra-supabase-language-english";
 import { raSupabaseFrenchMessages } from "ra-supabase-language-french";
+import { bosnianCrmMessages, bosnianRaMessages } from "./bosnianCrmMessages";
 import { englishCrmMessages } from "./englishCrmMessages";
 import { frenchCrmMessages } from "./frenchCrmMessages";
 
@@ -57,9 +58,16 @@ const frenchCatalog = mergeTranslations(
   frenchCrmMessages,
 );
 
-export const getInitialLocale = (): "en" | "fr" => {
+const bosnianCatalog = mergeTranslations(
+  englishCatalog,
+  bosnianRaMessages,
+  bosnianCrmMessages,
+);
+
+/** Bosnian is the default; French browsers keep French. */
+export const getInitialLocale = (): "bs" | "en" | "fr" => {
   if (typeof navigator === "undefined") {
-    return "en";
+    return "bs";
   }
 
   const browserLocale = navigator.languages?.[0] ?? navigator.language;
@@ -67,7 +75,31 @@ export const getInitialLocale = (): "en" | "fr" => {
     return "fr";
   }
 
-  return "en";
+  return "bs";
+};
+
+/** one (1, 21…), few (2–4, 22–24…), many (0, 5–20…) */
+const bosnianPlural = (n: number) => {
+  const lastDigit = n % 10;
+  const lastTwo = n % 100;
+  if (lastDigit === 1 && lastTwo !== 11) return 0;
+  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) {
+    return 1;
+  }
+  return 2;
+};
+
+const pluralRules = {
+  pluralTypes: {
+    bosnian: bosnianPlural,
+    french: (n: number) => (n >= 2 ? 1 : 0),
+    english: (n: number) => (n !== 1 ? 1 : 0),
+  },
+  pluralTypeToLanguages: {
+    bosnian: ["bs"],
+    french: ["fr"],
+    english: ["en"],
+  },
 };
 
 export const i18nProvider = polyglotI18nProvider(
@@ -75,14 +107,18 @@ export const i18nProvider = polyglotI18nProvider(
     if (locale === "fr") {
       return frenchCatalog;
     }
+    if (locale === "bs") {
+      return bosnianCatalog;
+    }
     return englishCatalog;
   },
   getInitialLocale(),
   [
+    { locale: "bs", name: "Bosanski" },
     { locale: "en", name: "English" },
     { locale: "fr", name: "Français" },
   ],
-  { allowMissing: true },
+  { allowMissing: true, pluralRules },
 );
 
 export const testI18nProvider = polyglotI18nProvider(

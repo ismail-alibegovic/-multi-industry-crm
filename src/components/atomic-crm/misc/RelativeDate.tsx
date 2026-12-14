@@ -1,7 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { differenceInDays, formatRelative } from "date-fns";
-import { enUS, fr } from "date-fns/locale";
 import { useLocaleState } from "ra-core";
+
+import { getDateFnsLocale } from "./useDateFnsLocale";
 
 /**
  * We use date-fns rather than Intl because Intl isn't yet capable of formatting relative dates as we want.
@@ -21,9 +22,6 @@ import { useLocaleState } from "ra-core";
  *
  * This would return relatives dates as "3 days ago 3:00 PM" which isn't ideal. We want "3 days ago at 3:00 PM".
  */
-
-const getDateFnsLocale = (locale: string) =>
-  locale.startsWith("fr") ? fr : enUS;
 
 export const formatLocalizedDate = (date: string, locale = "en") =>
   new Intl.DateTimeFormat(locale, {
@@ -45,7 +43,7 @@ export const formatRelativeDate = (date: string, locale = "en") => {
 };
 
 export const useRelativeDate = (date: string) => {
-  const [locale = "en"] = useLocaleState();
+  const [locale = "bs"] = useLocaleState();
 
   return formatRelativeDate(date, locale);
 };

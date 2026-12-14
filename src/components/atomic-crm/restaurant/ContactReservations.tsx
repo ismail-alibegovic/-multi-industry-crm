@@ -9,6 +9,7 @@ import { useBusinessType } from "../packs/useOrganization";
 import type { Reservation } from "../types";
 import { ReservationStatusBadge } from "./ReservationStatusBadge";
 import { toDateParam } from "./reservationOptions";
+import { useDateFnsLocale } from "../misc/useDateFnsLocale";
 
 /**
  * Visit history for a guest: count of visits, no-shows, and the
@@ -30,6 +31,7 @@ const ContactReservationsContent = ({
   contactId: Identifier;
 }) => {
   const translate = useTranslate();
+  const dateFnsLocale = useDateFnsLocale();
   const { data: reservations = [], isPending } = useGetList<Reservation>(
     "reservations",
     {
@@ -114,7 +116,8 @@ const ContactReservationsContent = ({
                 >
                   {format(
                     new Date(reservation.starts_at),
-                    "EEE d MMM yyyy, HH:mm",
+                    "EEE, d. MMM yyyy, HH:mm",
+                    { locale: dateFnsLocale },
                   )}
                   <span className="text-muted-foreground">
                     {" · "}
