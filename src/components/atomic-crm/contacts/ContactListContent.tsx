@@ -134,7 +134,9 @@ const ContactItemContent = ({
           <div className="font-medium">
             {`${contact.first_name} ${contact.last_name ?? ""}`}
           </div>
-          {contact.title || contact.company_id != null || contact.nb_tasks ? (
+          {(showCompanies && (contact.title || contact.company_id != null)) ||
+          (isSales && contact.nb_tasks) ||
+          contact.tags?.length ? (
             <div className="text-sm text-muted-foreground">
               {showCompanies && contact.title && contact.company_id != null
                 ? `${translate("resources.contacts.position_at", {

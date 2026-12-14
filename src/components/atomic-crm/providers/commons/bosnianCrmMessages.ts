@@ -440,6 +440,7 @@ export const bosnianCrmMessages = {
     },
     common: {
       activity: "Aktivnost",
+      last_activity_with_date: "posljednja aktivnost %{date}",
       details: "Detalji",
       load_more: "Učitaj još",
       misc: "Ostalo",
@@ -541,7 +542,7 @@ export const bosnianCrmMessages = {
       occupied: "Za stolom",
       soon: "Dolaze u narednih sat vremena",
       booked: "Rezervisano",
-      watch_today: "Večeras pazite na",
+      watch_today: "Danas pazite na",
       watch_day: "Pazite na",
       upcoming_events: "Sljedeći događaji",
       see_all: "Svi događaji",

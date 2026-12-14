@@ -16,11 +16,11 @@ import type { Db } from "./types";
 export const generateOrganizations = (): Organization[] => [
   {
     id: "00000000-0000-4000-8000-000000000001",
-    name: "Demo business",
+    name: "Demo objekat",
     business_type: "general",
     enabled_packs: [],
     currency: "EUR",
-    locale: "en",
+    locale: "bs",
     timezone: "Europe/Sarajevo",
     // The demo opens on the business-type picker so it can be tried out
     onboarding_completed: false,
