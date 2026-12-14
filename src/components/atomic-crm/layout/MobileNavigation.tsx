@@ -81,7 +81,11 @@ export const MobileNavigation = () => {
           <NavigationButton
             href="/"
             Icon={Home}
-            label={translate("ra.page.dashboard")}
+            label={
+              businessType.nav.length
+                ? translate("crm.nav.today", { _: "Today" })
+                : translate("ra.page.dashboard")
+            }
             isActive={currentPath === "/"}
           />
           {packItem ? (

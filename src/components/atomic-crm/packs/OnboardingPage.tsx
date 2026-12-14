@@ -110,7 +110,7 @@ export const OnboardingPage = () => {
           name: selected.label,
         },
       });
-      navigate(selected.nav[0]?.to ?? "/");
+      navigate("/");
     } catch (error) {
       notify(
         error instanceof Error ? error.message : "crm.onboarding.save_failed",
