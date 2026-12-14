@@ -5,7 +5,6 @@ import {
   InfiniteListBase,
   useGetIdentity,
   useListContext,
-  useTranslate,
   type Exporter,
 } from "ra-core";
 import { BulkActionsToolbar } from "@/components/admin/bulk-actions-toolbar";
@@ -34,6 +33,7 @@ import { TopToolbar } from "../layout/TopToolbar";
 import { InfinitePagination } from "../misc/InfinitePagination";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
+import { useBusinessTerms } from "../packs/useOrganization";
 
 export const ContactList = () => {
   const { identity } = useGetIdentity();
@@ -116,7 +116,7 @@ export const ContactListMobile = () => {
 };
 
 const ContactListLayoutMobile = () => {
-  const translate = useTranslate();
+  const terms = useBusinessTerms();
   const { isPending, data, error, filterValues, displayedFilters, setFilters } =
     useListContext();
 
@@ -137,9 +137,7 @@ const ContactListLayoutMobile = () => {
       <MobileHeader>
         {/* No name search here: the header's global search finds contacts */}
         <div className="flex flex-1 items-center justify-between">
-          <h1 className="text-xl font-semibold">
-            {translate("resources.contacts.name", { smart_count: 2 })}
-          </h1>
+          <h1 className="text-xl font-semibold">{terms.contacts}</h1>
           <ContactListFilter />
         </div>
       </MobileHeader>
