@@ -50,6 +50,7 @@ const Header = () => {
         to: "/contacts/create",
         label: translate("crm.header.new_contact", {
           _: `New ${terms.contact.toLowerCase()}`,
+          name: terms.contact.toLowerCase(),
         }),
       };
 

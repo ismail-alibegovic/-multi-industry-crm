@@ -206,26 +206,29 @@ export const createDataProvider = ({
       companies.map((company) => company.id),
       firstId,
     );
-    for (const event of events) {
-      await baseDataProvider.create("deals", { data: event });
-    }
+    await Promise.all(
+      events.map((event) => baseDataProvider.create("deals", { data: event })),
+    );
     // A restaurant in Sarajevo has local guests, not the sales demo's names
-    for (const [index, contact] of contacts.entries()) {
-      await baseDataProvider.update<Contact>("contacts", {
-        id: contact.id,
-        data: {
-          first_name: bosnianFirstNames[index % bosnianFirstNames.length],
-          last_name:
-            bosnianLastNames[
-              (index * 7 + Math.floor(index / bosnianFirstNames.length)) %
-                bosnianLastNames.length
-            ],
-          title: "",
-          company_id: null,
-        },
-        previousData: contact,
-      });
-    }
+    // Updates run side by side: the demo adds latency to every call
+    await Promise.all(
+      contacts.map((contact, index) =>
+        baseDataProvider.update<Contact>("contacts", {
+          id: contact.id,
+          data: {
+            first_name: bosnianFirstNames[index % bosnianFirstNames.length],
+            last_name:
+              bosnianLastNames[
+                (index * 7 + Math.floor(index / bosnianFirstNames.length)) %
+                  bosnianLastNames.length
+              ],
+            title: "",
+            company_id: null,
+          },
+          previousData: contact,
+        }),
+      ),
+    );
   };
 
   const updateCompany = async (

@@ -15,6 +15,8 @@ export const usePackText = () => {
         translate(`crm.packs.${type.id}.label`, { _: type.label }),
       tagline: (type: BusinessTypeDefinition) =>
         translate(`crm.packs.${type.id}.tagline`, { _: type.tagline }),
+      description: (type: BusinessTypeDefinition) =>
+        translate(`crm.packs.${type.id}.description`, { _: type.description }),
       highlights: (type: BusinessTypeDefinition) =>
         type.highlights.map((highlight, index) =>
           translate(`crm.packs.${type.id}.highlights.${index}`, {

@@ -436,7 +436,7 @@ export const bosnianCrmMessages = {
     },
     header: {
       main_menu: "Glavni meni",
-      new_contact: "Novi gost",
+      new_contact: "Novi %{name}",
     },
     common: {
       activity: "Aktivnost",
@@ -792,7 +792,7 @@ export const bosnianCrmMessages = {
       details_title: "Još nekoliko detalja",
       business_name: "Naziv objekta",
       currency: "Valuta",
-      apply_pipeline: "Postavi gotove faze za %{deals}",
+      apply_pipeline: "Postavi gotove faze za ovu vrstu posla",
       pipeline_warning:
         "Ovo zamjenjuje vaše trenutne faze. Postojeće stavke zadržavaju stare nazive faza dok ih ne pomjerite.",
       finish: "Otvori moj CRM",
@@ -800,6 +800,14 @@ export const bosnianCrmMessages = {
       step: "Korak %{index} od 2",
       module_next: "Uskoro",
       saved: "Sve je spremno: %{name}",
+      currencies: {
+        EUR: "Euro (EUR)",
+        BAM: "Konvertibilna marka (KM)",
+        USD: "Američki dolar (USD)",
+        GBP: "Britanska funta (GBP)",
+        CHF: "Švicarski franak (CHF)",
+        RSD: "Srpski dinar (RSD)",
+      },
     },
   },
 };

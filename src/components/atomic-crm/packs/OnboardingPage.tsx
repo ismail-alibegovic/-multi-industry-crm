@@ -132,7 +132,7 @@ export const OnboardingPage = () => {
           <section aria-labelledby="onboarding-type-title">
             <h1
               id="onboarding-type-title"
-              className="text-3xl md:text-4xl font-semibold tracking-tight text-center"
+              className="font-display text-3xl font-medium tracking-tight text-center md:text-[40px]"
             >
               {isChange
                 ? translate("crm.onboarding.change_title", {
@@ -195,14 +195,14 @@ export const OnboardingPage = () => {
             </div>
             <h1
               id="onboarding-details-title"
-              className="mt-4 text-3xl font-semibold tracking-tight text-center"
+              className="mt-4 font-display text-3xl font-medium tracking-tight text-center md:text-[40px]"
             >
               {translate("crm.onboarding.details_title", {
                 _: "A few details",
               })}
             </h1>
             <p className="mt-2 text-center text-muted-foreground">
-              {selected.description}
+              {packText.description(selected)}
             </p>
 
             <form
@@ -246,7 +246,9 @@ export const OnboardingPage = () => {
                 >
                   {currencyOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.label}
+                      {translate(`crm.onboarding.currencies.${option.value}`, {
+                        _: option.label,
+                      })}
                     </option>
                   ))}
                 </select>
