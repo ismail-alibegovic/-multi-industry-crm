@@ -27,6 +27,7 @@ import { DealEdit } from "./DealEdit";
 import { DealEmpty } from "./DealEmpty";
 import { DealListContent } from "./DealListContent";
 import { DealShow } from "./DealShow";
+import { ResponsivePage } from "../layout/ResponsivePage";
 import { OnlyMineInput } from "./OnlyMineInput";
 
 const DealList = () => {
@@ -35,6 +36,7 @@ const DealList = () => {
   const translate = useTranslate();
   const { showCompanies, id: businessTypeId } = useBusinessType();
   const isSales = businessTypeId === "general";
+  const terms = useBusinessTerms();
   const { canAccess: canAccessSalesList, isPending } = useCanAccess({
     resource: "sales",
     action: "list",
@@ -86,17 +88,19 @@ const DealList = () => {
   ];
 
   return (
-    <List
-      perPage={100}
-      filter={{ "archived_at@is": null }}
-      title={false}
-      sort={{ field: "index", order: "DESC" }}
-      filters={dealFilters}
-      actions={<DealActions />}
-      pagination={null}
-    >
-      <DealLayout />
-    </List>
+    <ResponsivePage title={terms.deals}>
+      <List
+        perPage={100}
+        filter={{ "archived_at@is": null }}
+        title={false}
+        sort={{ field: "index", order: "DESC" }}
+        filters={dealFilters}
+        actions={<DealActions />}
+        pagination={null}
+      >
+        <DealLayout />
+      </List>
+    </ResponsivePage>
   );
 };
 
@@ -141,8 +145,8 @@ const DealActions = () => {
   });
   if (businessType.id !== "general") {
     return (
-      <div className="flex w-full flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="font-display text-[40px] leading-tight font-medium tracking-tight">
+      <div className="flex w-full flex-col gap-3 pt-2 md:flex-row md:items-end md:justify-between">
+        <h1 className="hidden font-display text-[40px] leading-tight font-medium tracking-tight md:block">
           {terms.deals}
         </h1>
         <TopToolbar className="flex-none">
