@@ -343,6 +343,7 @@ const MobileAdmin = (
           <Route path=":id/notes/:noteId" element={<NoteShowPage />} />
         </Resource>
         <Resource name="companies" show={CompanyShow} />
+        <Resource name="deals" {...deals} />
         <Resource name="tasks" list={MobileTasksList} />
         <Resource name="reservations" {...reservations} />
         <Resource name="restaurant_tables" {...restaurantTables} />

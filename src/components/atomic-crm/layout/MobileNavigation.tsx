@@ -10,6 +10,7 @@ import {
   CalendarPlus,
   Home,
   ListTodo,
+  PartyPopper,
   Plus,
   Settings,
   StickyNote,
@@ -111,12 +112,20 @@ export const MobileNavigation = () => {
           )}
           <CreateButton />
           {packItem ? (
-            <NavigationButton
-              href="/contacts"
-              Icon={Users}
-              label={terms.contacts}
-              isActive={currentPath === "/contacts"}
-            />
+            <>
+              <NavigationButton
+                href="/contacts"
+                Icon={Users}
+                label={terms.contacts}
+                isActive={currentPath === "/contacts"}
+              />
+              <NavigationButton
+                href="/deals"
+                Icon={PartyPopper}
+                label={terms.deals}
+                isActive={currentPath === "/deals"}
+              />
+            </>
           ) : (
             <NavigationButton
               href="/tasks"
@@ -147,7 +156,7 @@ const NavigationButton = ({
     to={href}
     className={cn(
       buttonVariants({ variant: "ghost" }),
-      "flex-col gap-1 h-auto py-2 px-1 rounded-md w-16",
+      "flex-col gap-1 h-auto py-2 px-1 rounded-md w-14",
       isActive ? null : "text-muted-foreground",
     )}
   >
